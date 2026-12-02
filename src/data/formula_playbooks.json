@@ -1,0 +1,14 @@
+[
+  {
+    "id": "tpl_pb_1",
+    "cluster_id": "tpl_cluster_1",
+    "unit": 1,
+    "unit_name": "Asymptotics & Recurrence",
+    "title": "Master Theorem Solving Playbook",
+    "repeat_multiplier": "3x",
+    "years": ["2025", "2024", "2023"],
+    "pyq_refs": ["2025 Q.1(a)", "2024 Q.2(b)", "2023 Q.1(b)"],
+    "summary": "4-step checklist to classify any divide-and-conquer recurrence using Master Theorem.",
+    "solution": "<ul class=\"sol-list\"><li><span class=\"sol-item-num\">1.</span> Extract $a$, $b$, and $f(n)$ from $T(n) = aT(n/b) + f(n)$.</li><li><span class=\"sol-item-num\">2.</span> Compute the watershed function $n^{\\log_b a}$.</li><li><span class=\"sol-item-num\">3.</span> Match Case 1 ($f$ smaller), Case 2 ($f$ equal up to $\\log^k n$), or Case 3 ($f$ larger + regularity).</li></ul>"
+  }
+]

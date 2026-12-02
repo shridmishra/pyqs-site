@@ -1,0 +1,130 @@
+[
+  {
+    "id": "tpl_cluster_1",
+    "unit": 1,
+    "unit_name": "Asymptotics & Recurrence",
+    "title": "Master Theorem & Recurrence Solving",
+    "type": "Numerical",
+    "co": "CO1",
+    "questions": [
+      {
+        "id": "tpl_2025_1",
+        "year": "2025",
+        "q_no": "Q.1 (a)",
+        "marks": 7,
+        "type": "Numerical",
+        "question": "State the Master Theorem and solve the recurrence relation $T(n) = 4T\\left(\\frac{n}{2}\\right) + n^2 \\log n$."
+      },
+      {
+        "id": "tpl_2024_1",
+        "year": "2024",
+        "q_no": "Q.2 (b)",
+        "marks": 7,
+        "type": "Numerical",
+        "question": "Solve the divide-and-conquer recurrence $T(n) = 2T\\left(\\frac{n}{2}\\right) + n$ using the Master Theorem."
+      },
+      {
+        "id": "tpl_2023_1",
+        "year": "2023",
+        "q_no": "Q.1 (b)",
+        "marks": 2,
+        "type": "Theory",
+        "question": "Write the three standard cases of Master Theorem for $T(n) = aT(n/b) + f(n)$."
+      }
+    ],
+    "years": ["2025", "2024", "2023"],
+    "total_marks": 16,
+    "rep_frequency": "3x",
+    "is_repeated": true,
+    "master_solution": "Compare $f(n)$ against $n^{\\log_b a}$ across Cases 1, 2, and 3.",
+    "canonical_question": "Master Theorem & Divide-and-Conquer Recurrences"
+  },
+  {
+    "id": "tpl_cluster_2",
+    "unit": 2,
+    "unit_name": "Trees & Hashing",
+    "title": "Binary Search Tree Traversals & Deletion",
+    "type": "Theory",
+    "co": "CO2",
+    "questions": [
+      {
+        "id": "tpl_2025_2",
+        "year": "2025",
+        "q_no": "Q.3 (a)",
+        "marks": 7,
+        "type": "Theory",
+        "question": "Given the Binary Search Tree shown in the diagram, write its Pre-order, In-order, and Post-order traversals, and explain node deletion with two children."
+      },
+      {
+        "id": "tpl_2024_2",
+        "year": "2024",
+        "q_no": "Q.3 (b)",
+        "marks": 2,
+        "type": "Theory",
+        "question": "What is the worst-case and average-case search time complexity of a Binary Search Tree?"
+      }
+    ],
+    "years": ["2025", "2024"],
+    "total_marks": 9,
+    "rep_frequency": "2x",
+    "is_repeated": true,
+    "master_solution": "In-order traversal yields sorted keys; two-child deletion replaces with in-order successor.",
+    "canonical_question": "BST Traversals, Complexity & Two-Child Deletion"
+  },
+  {
+    "id": "tpl_cluster_3",
+    "unit": 3,
+    "unit_name": "Graph Algorithms",
+    "title": "Dijkstra Shortest Path Algorithm",
+    "type": "Theory",
+    "co": "CO3",
+    "questions": [
+      {
+        "id": "tpl_2025_3",
+        "year": "2025",
+        "q_no": "Q.4 (a)",
+        "marks": 7,
+        "type": "Theory",
+        "question": "Explain Dijkstra's single-source shortest path algorithm, its greedy invariant, and why it fails with negative edge weights."
+      },
+      {
+        "id": "tpl_2023_3",
+        "year": "2023",
+        "q_no": "Q.4 (b)",
+        "marks": 7,
+        "type": "Theory",
+        "question": "Compare Dijkstra's algorithm and Bellman-Ford algorithm for shortest paths."
+      }
+    ],
+    "years": ["2025", "2023"],
+    "total_marks": 14,
+    "rep_frequency": "2x",
+    "is_repeated": true,
+    "master_solution": "Greedy min-heap shortest path in $O((V+E)\\log V)$ for non-negative edge weights.",
+    "canonical_question": "Dijkstra's Algorithm & Bellman-Ford Comparison"
+  },
+  {
+    "id": "tpl_cluster_4",
+    "unit": 4,
+    "unit_name": "Dynamic Programming",
+    "title": "0/1 Knapsack Dynamic Programming",
+    "type": "Numerical",
+    "co": "CO4",
+    "questions": [
+      {
+        "id": "tpl_2024_4",
+        "year": "2024",
+        "q_no": "Q.5 (a)",
+        "marks": 7,
+        "type": "Numerical",
+        "question": "Write the dynamic programming recurrence for the 0/1 Knapsack problem and state its time and space complexity."
+      }
+    ],
+    "years": ["2024"],
+    "total_marks": 7,
+    "rep_frequency": "1x",
+    "is_repeated": false,
+    "master_solution": "$dp[i][w] = \\max(dp[i-1][w], val_i + dp[i-1][w - wt_i])$.",
+    "canonical_question": "0/1 Knapsack DP Recurrence"
+  }
+]

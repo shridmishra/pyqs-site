@@ -1,0 +1,15 @@
+[
+  {
+    "id": "template-dsa",
+    "path": "template",
+    "name": "Algorithms & Data Structures (Template)",
+    "short_name": "Template",
+    "code": "CS-201",
+    "status": "ready",
+    "question_count": 8,
+    "canonical_count": 4,
+    "formula_count": 3,
+    "is_default": true,
+    "is_template": true
+  }
+]

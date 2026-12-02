@@ -1,0 +1,48 @@
+[
+  {
+    "id": "tpl_f1",
+    "unit": 1,
+    "title": "Master Theorem Recurrence Form",
+    "frequency": "3x Repeated",
+    "freq_badge": "3x Repeated",
+    "latex_main": "T(n) = aT\\left(\\frac{n}{b}\\right) + f(n)",
+    "latex_sub": "c_{\\text{crit}} = \\log_b a",
+    "latex_raw": "T(n) = aT(n/b) + f(n)",
+    "params": [
+      { "sym": "a", "name": "Number of subproblems", "unit": "a >= 1" },
+      { "sym": "b", "name": "Subproblem size divisor", "unit": "b > 1" },
+      { "sym": "f(n)", "name": "Divide & combine cost", "unit": "time" }
+    ],
+    "notes": "Compare f(n) asymptotically against n^(log_b a) to select Case 1, Case 2, or Case 3."
+  },
+  {
+    "id": "tpl_f2",
+    "unit": 3,
+    "title": "Dijkstra Time Complexity (Binary Heap)",
+    "frequency": "2x Repeated",
+    "freq_badge": "2x Repeated",
+    "latex_main": "T(V, E) = O\\big((V + E) \\log V\\big)",
+    "latex_sub": "\\text{Bellman-Ford: } O(V \\cdot E)",
+    "latex_raw": "O((V + E) log V)",
+    "params": [
+      { "sym": "V", "name": "Number of vertices", "unit": "nodes" },
+      { "sym": "E", "name": "Number of edges", "unit": "edges" }
+    ],
+    "notes": "Valid only when all edge weights are non-negative (w >= 0)."
+  },
+  {
+    "id": "tpl_f3",
+    "unit": 4,
+    "title": "0/1 Knapsack DP Transition",
+    "frequency": "Core Formula",
+    "freq_badge": "Core",
+    "latex_main": "dp[i][w] = \\max\\big(dp[i-1][w],\\; v_i + dp[i-1][w - w_i]\\big)",
+    "latex_sub": "\\text{Time: } O(nW), \\quad \\text{Space: } O(W)",
+    "latex_raw": "dp[i][w] = max(dp[i-1][w], v_i + dp[i-1][w - w_i])",
+    "params": [
+      { "sym": "n", "name": "Total items", "unit": "count" },
+      { "sym": "W", "name": "Maximum knapsack capacity", "unit": "weight" }
+    ],
+    "notes": "Iterate capacity backwards when compressing the DP table to 1D O(W) space."
+  }
+]

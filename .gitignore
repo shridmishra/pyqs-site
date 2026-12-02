@@ -1,0 +1,64 @@
+# ==============================================================================
+# Exam Intelligence & PYQ Platform (.gitignore)
+# ==============================================================================
+
+# Generated HTML & scratch
+*.html
+*.pdf
+local/
+
+# Python runtime & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.bak
+*.py.bak
+.pytest_cache/
+
+# macOS / OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Local convenience symlinks (root only)
+/geotech-2
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary scratch & intermediate working files
+scratch/
+tmp/
+*.tmp
+.env
+.env*.local
+
+# Node & dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js & build outputs
+.next/
+.next-dev/
+out/
+build/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Package manager caches & logs
+.npm/
+.pnpm/
+.yarn/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
