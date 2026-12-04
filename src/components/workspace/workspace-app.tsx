@@ -4,16 +4,13 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { LayoutGroup } from "framer-motion";
 import { Header } from "@/components/header";
-import { ChecklistView } from "@/components/checklist/checklist-view";
 import { MobileNav } from "@/components/common/mobile-nav";
 import { Sidebar } from "@/components/common/sidebar";
-import { CommandPalette } from "@/components/common/command-palette";
-import { SubjectBuilderDialog } from "@/components/workspace/subject-builder-dialog";
-import { StorageSettingsDialog } from "@/components/workspace/storage-settings-dialog";
 import { Button } from "@/components/ui/button";
 import { Folder01Icon } from "@/components/ui/icons";
 import { toast } from "@/components/ui/sonner";
 import {
+  ChecklistSkeleton,
   FormulasSkeleton,
   TimetableSkeleton,
   NotesSkeleton,
@@ -57,6 +54,46 @@ import {
   listAvailableGeminiModels,
 } from "@/lib/ai/gemini-client";
 import { regenerateSingleQuestionSolution } from "@/lib/ai/subject-generator";
+
+const ChecklistView = dynamic(
+  () =>
+    import("@/components/checklist/checklist-view").then(
+      (mod) => mod.ChecklistView
+    ),
+  {
+    loading: () => <ChecklistSkeleton />,
+  }
+);
+
+const SubjectBuilderDialog = dynamic(
+  () =>
+    import("@/components/workspace/subject-builder-dialog").then(
+      (mod) => mod.SubjectBuilderDialog
+    ),
+  {
+    loading: () => null,
+  }
+);
+
+const StorageSettingsDialog = dynamic(
+  () =>
+    import("@/components/workspace/storage-settings-dialog").then(
+      (mod) => mod.StorageSettingsDialog
+    ),
+  {
+    loading: () => null,
+  }
+);
+
+const CommandPalette = dynamic(
+  () =>
+    import("@/components/common/command-palette").then(
+      (mod) => mod.CommandPalette
+    ),
+  {
+    loading: () => null,
+  }
+);
 
 const FormulasView = dynamic(
   () =>

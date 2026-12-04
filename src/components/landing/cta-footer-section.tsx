@@ -67,7 +67,7 @@ export function CtaFooterSection() {
                   size="lg"
                   className="h-11 rounded-full border border-border/70 bg-card px-5 font-heading text-[13.5px] font-medium lowercase text-foreground shadow-sm transition-[background-color,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-card/85 active:scale-[0.97]"
                 >
-                  <Link href="/workspace?action=build">
+                  <Link href="/workspace?action=build" prefetch={false}>
                     <span>add your subject</span>
                   </Link>
                 </Button>
@@ -105,18 +105,21 @@ export function CtaFooterSection() {
               </Link>
               <Link
                 href="/workspace?tab=formulas"
+                prefetch={false}
                 className="transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
               >
                 formulas
               </Link>
               <Link
                 href="/workspace?tab=timetable"
+                prefetch={false}
                 className="transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
               >
                 timetable
               </Link>
               <Link
                 href="/workspace?action=settings"
+                prefetch={false}
                 className="transition-colors duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
               >
                 pc backup

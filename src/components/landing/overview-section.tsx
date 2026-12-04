@@ -116,21 +116,25 @@ export function OverviewSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: reducedMotion ? 0.14 : 0.45, ease: LANDING_EASE_OUT }}
-          className="mx-auto mt-14 max-w-[690px] text-center font-heading text-[26px] leading-[1.35] sm:text-[36px] sm:leading-[1.3] font-medium tracking-[-0.025em] lowercase text-foreground"
+          className="mx-auto mt-14 max-w-[980px] text-center font-heading text-[24px] leading-[1.35] sm:text-[28px] md:text-[32px] lg:text-[34px] sm:leading-[1.3] font-medium tracking-[-0.025em] lowercase text-foreground"
         >
-          drop your papers <InlinePapersIllustration /> and gemini key.
-          <br className="hidden sm:inline" />
-          pyqs.site spots repeats <InlineRepeatsIllustration /> and saves to your pc <InlineFolderIllustration />
+          <span className="md:whitespace-nowrap">
+            drop your papers <InlinePapersIllustration /> and gemini key.
+          </span>
+          <br className="hidden md:inline" />{" "}
+          <span className="md:whitespace-nowrap">
+            pyqs.site spots repeats <InlineRepeatsIllustration /> and saves to your pc <InlineFolderIllustration />
+          </span>
         </motion.h2>
 
-        {/* Pastel-Framed Centered White Overview Card (Image 3 bottom) */}
+        {/* Blue Gradient-Framed Centered White Overview Card */}
         <motion.div
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.985 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: reducedMotion ? 0.14 : 0.45, ease: LANDING_EASE_OUT }}
-          className="mx-auto mt-12 max-w-[900px] rounded-[28px] border border-border/70 p-5 sm:p-8 lg:p-10"
-          style={{ backgroundColor: "var(--landing-surface-soft)" }}
+          className="mx-auto mt-12 max-w-[900px] rounded-[28px] p-5 sm:p-8 lg:p-10"
+          style={{ background: "var(--landing-blue-frame-gradient)" }}
         >
           <div
             className="rounded-[22px] p-6 sm:p-9 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.1)]"

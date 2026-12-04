@@ -75,6 +75,7 @@ export function StorageSection() {
             </p>
             <Link
               href="/workspace?action=settings"
+              prefetch={false}
               className="mt-3 inline-flex items-center gap-1.5 font-heading text-[13px] font-semibold lowercase text-foreground transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-70"
             >
               <span>connect folder backup</span>
@@ -99,6 +100,7 @@ export function StorageSection() {
             </p>
             <Link
               href="/workspace?action=settings"
+              prefetch={false}
               className="mt-3 inline-flex items-center gap-1.5 font-heading text-[13px] font-semibold lowercase text-foreground transition-opacity duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-70"
             >
               <span>export or import</span>

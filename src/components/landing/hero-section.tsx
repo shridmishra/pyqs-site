@@ -492,7 +492,7 @@ export function HeroSection() {
               size="lg"
               className="h-11 w-full sm:w-auto rounded-full border border-border bg-card px-5 font-heading text-[13.5px] font-medium lowercase text-foreground shadow-sm transition-[background-color,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary/60 active:scale-[0.97]"
             >
-              <Link href="/workspace?action=build">
+              <Link href="/workspace?action=build" prefetch={false}>
                 <GithubIcon className="h-4 w-4" aria-hidden="true" />
                 <span>build with your key</span>
               </Link>
@@ -633,6 +633,7 @@ export function HeroSection() {
                         <span>subjects</span>
                         <Link
                           href="/workspace?action=build"
+                          prefetch={false}
                           className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold lowercase text-muted-foreground hover:text-foreground"
                         >
                           <Add01Icon className="h-3 w-3" aria-hidden="true" />

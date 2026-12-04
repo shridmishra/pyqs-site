@@ -303,6 +303,7 @@
     --landing-canvas: #ffffff;
     --landing-surface-soft: #f5f5f4;
     --landing-surface-inner: #ffffff;
+    --landing-blue-frame-gradient: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 48%, #93c5fd 100%);
     --landing-pill-shadow: 0 8px 28px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
     --landing-ink: #2563eb;
     --landing-ink-fg: #ffffff;
@@ -597,6 +598,7 @@
     --landing-canvas: #ffffff;
     --landing-surface-soft: #f8fafc;
     --landing-surface-inner: #ffffff;
+    --landing-blue-frame-gradient: linear-gradient(135deg, #e0f2fe 0%, #bfdbfe 48%, #93c5fd 100%);
     --landing-pill-shadow: 0 8px 28px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
     --landing-ink: #2563eb;
     --landing-ink-fg: #ffffff;
