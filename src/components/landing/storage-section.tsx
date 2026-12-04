@@ -32,12 +32,12 @@ export function StorageSection() {
           where your study data lives.
         </motion.h2>
 
-        {/* 3-Column Pastel Frame Cards with Crafted SVG Illustrations */}
+        {/* 3-Column Squared Pastel Frame Cards with Crafted SVG Illustrations */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Column 1: Browser Storage */}
           <article className="flex flex-col">
             <div
-              className="rounded-[24px] p-5 pt-6 overflow-hidden"
+              className="aspect-square flex items-center justify-center rounded-[24px] p-5 sm:p-6 overflow-hidden"
               style={{ backgroundColor: "var(--pastel-sky-bg)" }}
             >
               <StorageBrowserIllustration />
@@ -47,7 +47,7 @@ export function StorageSection() {
               in your browser
             </h3>
             <p className="mt-1.5 text-[13.5px] leading-[20px] lowercase text-muted-foreground">
-              subjects, progress, and personal notes stay saved offline in your browser—no login needed.
+              notes and progress saved offline.
             </p>
             <Link
               href="/workspace"
@@ -61,7 +61,7 @@ export function StorageSection() {
           {/* Column 2: PC Folder Auto-Sync */}
           <article className="flex flex-col">
             <div
-              className="rounded-[24px] p-5 pt-6 overflow-hidden"
+              className="aspect-square flex items-center justify-center rounded-[24px] p-5 sm:p-6 overflow-hidden"
               style={{ backgroundColor: "var(--pastel-peach-bg)" }}
             >
               <StorageFolderIllustration />
@@ -71,7 +71,7 @@ export function StorageSection() {
               on your own pc
             </h3>
             <p className="mt-1.5 text-[13.5px] leading-[20px] lowercase text-muted-foreground">
-              connect any folder on your computer so every subject and note auto-saves as real files.
+              auto-save every subject in a folder.
             </p>
             <Link
               href="/workspace?action=settings"
@@ -86,7 +86,7 @@ export function StorageSection() {
           {/* Column 3: Portable Bundle Share */}
           <article className="flex flex-col">
             <div
-              className="rounded-[24px] p-5 pt-6 overflow-hidden"
+              className="aspect-square flex items-center justify-center rounded-[24px] p-5 sm:p-6 overflow-hidden"
               style={{ backgroundColor: "var(--pastel-lavender-bg)" }}
             >
               <StorageBundleIllustration />
@@ -96,7 +96,7 @@ export function StorageSection() {
               shared offline
             </h3>
             <p className="mt-1.5 text-[13.5px] leading-[20px] lowercase text-muted-foreground">
-              export a single study file so classmates can open your question bank without needing an ai key.
+              share one file—classmates need no ai key.
             </p>
             <Link
               href="/workspace?action=settings"

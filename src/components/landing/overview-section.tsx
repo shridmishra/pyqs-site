@@ -32,49 +32,43 @@ const WORKS_WITH_ITEMS = [
 
 const FEATURE_JOBS = [
   {
-    title: "repeat radar",
-    description:
-      "clusters 2x, 3x, and 4x+ recurring concepts across distinct exam papers automatically.",
+    title: "repeat finder",
+    description: "groups 2x, 3x, and 4x recurring questions.",
     icon: Layers01Icon,
     bgVar: "var(--pastel-sky-bg)",
     fgVar: "var(--pastel-sky-foreground)",
   },
   {
-    title: "diagram auto-crop",
-    description:
-      "extracts bounding-box figures from paper screenshots and attaches them onto question cards.",
+    title: "diagram crop",
+    description: "cuts figures and graphs straight onto cards.",
     icon: Image01Icon,
     bgVar: "var(--pastel-peach-bg)",
     fgVar: "var(--pastel-peach-foreground)",
   },
   {
-    title: "katex + playbooks",
-    description:
-      "step-by-step derivations, crisp fraction lines, and unit formula cheat sheets.",
+    title: "clean math",
+    description: "readable equations and unit formula sheets.",
     icon: FunctionOfXIcon,
     bgVar: "var(--pastel-lavender-bg)",
     fgVar: "var(--pastel-lavender-foreground)",
   },
   {
-    title: "pre-pyq rules",
-    description:
-      "set marking schemes, concise or detailed depth, and syllabus unit names before ai runs.",
+    title: "custom rules",
+    description: "pick marks and answer depth before ai runs.",
     icon: Sliders01Icon,
     bgVar: "var(--pastel-sage-bg)",
     fgVar: "var(--pastel-sage-foreground)",
   },
   {
-    title: "3-layer local sync",
-    description:
-      "locks into indexeddb, mirrors real .json files to your pc folder, and exports bundles.",
+    title: "local pc sync",
+    description: "saves progress in browser and pc folders.",
     icon: Folder01Icon,
     bgVar: "var(--pastel-peach-bg)",
     fgVar: "var(--pastel-peach-foreground)",
   },
   {
-    title: "timetable + ⌘k jump",
-    description:
-      "live exam countdowns across calendar and timeline views plus instant keyboard jump.",
+    title: "exam timetable",
+    description: "live exam countdowns with ⌘k quick jump.",
     icon: Calendar03Icon,
     bgVar: "var(--pastel-sky-bg)",
     fgVar: "var(--pastel-sky-foreground)",
@@ -143,11 +137,8 @@ export function OverviewSection() {
             <h3 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] lowercase text-foreground">
               all your exam prep in one place.
             </h3>
-            <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] lowercase text-muted-foreground">
-              start with the ready-made sample subject, then upload papers for your own classes.
-            </p>
 
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
               {FEATURE_JOBS.map((job) => {
                 const Icon = job.icon;
                 return (

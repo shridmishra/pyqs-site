@@ -85,14 +85,14 @@ export function ByokFreeSection() {
       <div className="mx-auto max-w-[1140px] px-4 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-[13px] leading-[20px] lowercase text-muted-foreground">
           <p>
-            paste a free google ai studio key once, and build unlimited subjects straight from your browser.
+            paste a free gemini key once to build any subject.
           </p>
           <p>
-            pick gemini 4 hydrogen, neon, or flash per subject and switch anytime without losing notes.
+            switch between gemini 4 models anytime without losing notes.
           </p>
           <div className="space-y-1.5">
             <p>
-              your key and study files stay on your pc—we never store them on a server.
+              your key and exam files never leave your device.
             </p>
             <Button
               type="button"

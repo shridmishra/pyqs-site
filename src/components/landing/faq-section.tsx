@@ -22,13 +22,13 @@ const FAQ_ITEMS: FaqItem[] = [
     id: "faq-free",
     question: "is pyqs.site really free?",
     answer:
-      "yes—$0 forever with zero logins or subscriptions. you bring your own free-tier or paid gemini api key, and the entire workspace runs locally in your browser.",
+      "yes—$0 forever with no logins. paste your own gemini api key and study offline.",
   },
   {
     id: "faq-key",
     question: "where does my gemini key go?",
     answer:
-      "exclusively in your browser's localStorage. requests run straight from your browser to google gemini via @google/genai—no backend server ever sees your key or files.",
+      "only in your browser's local storage. calls go straight to google gemini with no backend.",
     actionLabel: "open key settings",
     actionHref: "/workspace?action=settings",
   },
@@ -36,39 +36,39 @@ const FAQ_ITEMS: FaqItem[] = [
     id: "faq-formats",
     question: "which paper formats can i upload?",
     answer:
-      "upload multi-page pdfs, png/jpg screenshots, or paste raw text year-by-year. configure marking schemes, diagram auto-crop, and formula playbooks before generating.",
+      "upload pdfs, screenshots, or raw text for any college exam or subject.",
     actionLabel: "open builder",
     actionHref: "/workspace?action=build",
   },
   {
     id: "faq-repeats",
-    question: "how does repeat radar avoid fake matches?",
+    question: "how are repeated questions detected?",
     answer:
-      "questions cluster by conceptual topic identity across distinct exam years (2x, 3x, 4x+). single-paper questions never masquerade as repeats.",
+      "questions group by topic across distinct exam years (2x, 3x, 4x+).",
   },
   {
     id: "faq-data",
     question: "where does my study data go?",
     answer:
-      "subjects and notes lock into indexeddb on your browser, and you can connect any local folder on your pc to auto-sync real .json files. export 1-click .pyqs.json bundles anytime.",
+      "saved in your browser and optionally synced as real .json files in a pc folder.",
   },
   {
     id: "faq-diff",
     question: "how is this different from chatgpt?",
     answer:
-      "instead of buried chat threads and broken plain-text math, pyqs.site gives you 2x–4x repeat clustering, cropped diagrams, verified katex equations, timetable countdowns, and disk sync.",
+      "instead of buried chat threads, you get repeat sorting, cropped diagrams, clean math, and offline sync.",
   },
   {
     id: "faq-append",
     question: "can i add next year's paper later?",
     answer:
-      "yes—click + add paper in the workspace to merge a newly released paper into existing clusters without losing checked progress or personal notes.",
+      "yes—click + add paper to merge new exams without losing notes or progress.",
   },
   {
     id: "faq-oss",
     question: "can i run or fork it myself?",
     answer:
-      "yes—pyqs.site is open-source static next.js with zero database or environment secrets required. fork it and deploy anywhere in seconds.",
+      "yes—pyqs.site is open-source next.js with zero database or server secrets.",
   },
 ];
 

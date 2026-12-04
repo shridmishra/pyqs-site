@@ -38,7 +38,7 @@ const NAV_LINKS = [
   { label: "questions", href: "#faq" },
 ];
 
-type DemoSubjectId = "geotech" | "cs201" | "dhs";
+type DemoSubjectId = "algorithms" | "os" | "dbms";
 type WorkspaceTabId = "checklist" | "formulas" | "timetable" | "notes";
 type RepeatFilterId = "all" | "4x" | "3x" | "2x";
 
@@ -79,72 +79,15 @@ interface DemoSubject {
 
 const DEMO_SUBJECTS: DemoSubject[] = [
   {
-    id: "geotech",
-    name: "geotech-2",
-    shortName: "starter template",
-    code: "ce-304",
-    totalQs: 106,
-    doneBase: 41,
-    clustersCount: 59,
-    examIn: "4d left",
-    examDate: "dec 08",
-    questions: [
-      {
-        id: "gt-1",
-        qno: "q.3(a)",
-        year: "2025",
-        yearVariant: "year2025",
-        unit: "unit 1",
-        marks: "7m",
-        repeat: "4x",
-        topic: "terzaghi bearing capacity",
-        question:
-          "compute ultimate bearing capacity for a strip footing under submerged water table.",
-        conciseMath:
-          "q_u = c'N_c + \\gamma' D_f N_q + 0.5\\gamma' B N_\\gamma",
-        detailedMath:
-          "q_u = 1.3c'N_c + \\gamma' D_f N_q + 0.4\\gamma' B N_\\gamma",
-        verified: "safe against shear",
-      },
-      {
-        id: "gt-2",
-        qno: "q.5(b)",
-        year: "2024",
-        yearVariant: "year2024",
-        unit: "unit 3",
-        marks: "7m",
-        repeat: "3x",
-        topic: "rankine active pressure",
-        question:
-          "derive total active earth thrust per meter wall height for cohesive backfill.",
-        conciseMath: "K_a = \\frac{1 - \\sin\\phi}{1 + \\sin\\phi}",
-        detailedMath:
-          "z_c = \\frac{2c}{\\gamma\\sqrt{K_a}}, \\quad P_a = \\frac{1}{2}\\gamma H^2 K_a - 2cH\\sqrt{K_a}",
-        verified: "tension crack checked",
-      },
-    ],
-    formulaTitle: "terzaghi ultimate bearing capacity",
-    formulaUnit: "unit 1",
-    formulaMath: "q_u = cN_c + \\gamma D_f N_q + 0.5\\gamma B N_\\gamma",
-    formulaVars: [
-      "c: cohesion intercept (kpa)",
-      "df: foundation embedment depth (m)",
-      "nc, nq, ngamma: bearing capacity factors",
-    ],
-    noteTitle: "water table correction reminder",
-    noteBody: "reduce unit weight to submerged gamma when water reaches base.",
-    noteMath: "\\gamma' = \\gamma_{\\text{sat}} - \\gamma_w",
-  },
-  {
-    id: "cs201",
+    id: "algorithms",
     name: "algorithms",
-    shortName: "algorithms",
+    shortName: "cs-201",
     code: "cs-201",
     totalQs: 42,
     doneBase: 19,
     clustersCount: 24,
-    examIn: "7d left",
-    examDate: "dec 11",
+    examIn: "4d left",
+    examDate: "dec 08",
     questions: [
       {
         id: "cs-1",
@@ -155,8 +98,7 @@ const DEMO_SUBJECTS: DemoSubject[] = [
         marks: "7m",
         repeat: "4x",
         topic: "master theorem",
-        question:
-          "solve recurrence T(n) = 2T(n/2) + n using master theorem or recursion tree.",
+        question: "solve recurrence T(n) = 2T(n/2) + n using master theorem.",
         conciseMath: "T(n) = \\Theta(n \\log n)",
         detailedMath:
           "n^{\\log_2 2} = n \\implies T(n) = 2T\\left(\\frac{n}{2}\\right) + cn = \\Theta(n \\log n)",
@@ -171,81 +113,132 @@ const DEMO_SUBJECTS: DemoSubject[] = [
         marks: "7m",
         repeat: "3x",
         topic: "bellman-ford shortest path",
-        question:
-          "explain edge relaxation across V-1 iterations and negative cycle detection.",
+        question: "relax all edges V-1 times and detect negative cycles.",
         conciseMath: "O(V \\cdot E)",
         detailedMath:
           "d[v] \\leftarrow \\min(d[v],\\; d[u] + w(u,v)) \\quad \\forall (u,v) \\in E",
-        verified: "optimal substructure ok",
+        verified: "optimal bound ok",
       },
     ],
-    formulaTitle: "master theorem recurrence bound",
+    formulaTitle: "master theorem recurrence",
     formulaUnit: "unit 1",
     formulaMath: "T(n) = aT(n/b) + f(n), \\quad a \\ge 1,\\; b > 1",
     formulaVars: [
-      "a: recursive subproblems per level",
-      "n/b: reduced input size per branch",
-      "f(n): combine cost outside recursion",
+      "a: subproblems per call",
+      "n/b: split input size",
+      "f(n): merge step work",
     ],
-    noteTitle: "greedy vs dp rule of thumb",
-    noteBody: "verify 0/1 knapsack with 2d table when fractional split fails.",
+    noteTitle: "greedy vs dp rule",
+    noteBody: "use 2d dp table when fractional greedy choice fails.",
     noteMath: "dp[i][w] = \\max(dp[i-1][w],\\; v_i + dp[i-1][w-w_i])",
   },
   {
-    id: "dhs",
-    name: "hydraulics",
-    shortName: "hydraulics",
-    code: "ce-402",
-    totalQs: 78,
-    doneBase: 32,
-    clustersCount: 38,
+    id: "os",
+    name: "operating systems",
+    shortName: "cs-302",
+    code: "cs-302",
+    totalQs: 64,
+    doneBase: 28,
+    clustersCount: 31,
+    examIn: "7d left",
+    examDate: "dec 11",
+    questions: [
+      {
+        id: "os-1",
+        qno: "q.3(a)",
+        year: "2025",
+        yearVariant: "year2025",
+        unit: "unit 2",
+        marks: "7m",
+        repeat: "4x",
+        topic: "banker's deadlock avoidance",
+        question: "compute need matrix and verify safe sequence for 5 processes.",
+        conciseMath: "\\text{Need}[i] = \\text{Max}[i] - \\text{Alloc}[i]",
+        detailedMath:
+          "\\text{Need}[i] \\le \\text{Work} \\implies \\text{Work} \\leftarrow \\text{Work} + \\text{Alloc}[i]",
+        verified: "safe sequence verified",
+      },
+      {
+        id: "os-2",
+        qno: "q.5(c)",
+        year: "2024",
+        yearVariant: "year2024",
+        unit: "unit 4",
+        marks: "7m",
+        repeat: "3x",
+        topic: "lru page replacement",
+        question: "count page faults for reference string with 3 frames.",
+        conciseMath: "\\text{Faults} = 9, \\; \\text{Miss} = 75\\%",
+        detailedMath:
+          "\\text{EAT} = h(t_m + t_{tlb}) + (1-h)(2t_m + t_{tlb})",
+        verified: "frames verified",
+      },
+    ],
+    formulaTitle: "effective memory access time",
+    formulaUnit: "unit 4",
+    formulaMath: "\\text{EAT} = \\alpha(t_{tlb} + t_m) + (1-\\alpha)(t_{tlb} + 2t_m)",
+    formulaVars: [
+      "alpha: tlb hit ratio",
+      "t_tlb: tlb lookup time",
+      "t_m: physical memory read time",
+    ],
+    noteTitle: "belady's anomaly check",
+    noteBody: "lru and optimal never suffer extra faults on more frames.",
+    noteMath: "\\text{FIFO: } F(4) > F(3) \\text{ possible}",
+  },
+  {
+    id: "dbms",
+    name: "dbms",
+    shortName: "cs-304",
+    code: "cs-304",
+    totalQs: 54,
+    doneBase: 24,
+    clustersCount: 27,
     examIn: "11d left",
     examDate: "dec 15",
     questions: [
       {
-        id: "dh-1",
-        qno: "q.1(c)",
+        id: "db-1",
+        qno: "q.1(b)",
         year: "2024",
         yearVariant: "year2024",
-        unit: "unit 2",
+        unit: "unit 3",
         marks: "7m",
         repeat: "3x",
-        topic: "khosla exit gradient",
-        question:
-          "check exit gradient safety factor at downstream cutoff of permeable weir floor.",
-        conciseMath: "G_E = \\frac{H}{d} \\cdot \\frac{1}{\\pi\\sqrt{\\lambda}}",
+        topic: "b+ tree node order",
+        question: "find maximum order p for a 4kb block internal node.",
+        conciseMath: "p \\cdot P_b + (p - 1)K \\le B",
         detailedMath:
-          "G_E = \\frac{H}{d \\cdot \\pi\\sqrt{\\lambda}} \\le G_{\\text{safe}}",
-        verified: "safe against piping",
+          "p(8) + (p - 1)(12) \\le 4096 \\implies p = 205",
+        verified: "block size verified",
       },
       {
-        id: "dh-2",
+        id: "db-2",
         qno: "q.6(a)",
         year: "2022",
         yearVariant: "year2022",
-        unit: "unit 3",
+        unit: "unit 4",
         marks: "7m",
         repeat: "2x",
-        topic: "gravity dam elementary profile",
-        question:
-          "determine base width b of an elementary gravity dam satisfying no-tension criteria.",
-        conciseMath: "b = \\frac{H}{\\sqrt{S_c - c}}",
+        topic: "conflict serializability",
+        question: "draw precedence graph to check schedule conflict safety.",
+        conciseMath: "G(V, E) \\text{ acyclic} \\implies \\text{serializable}",
         detailedMath:
-          "e = \\frac{b}{6}, \\quad b = \\frac{H}{\\sqrt{G - C}}",
-        verified: "no tension at heel",
+          "T_i \\to T_j \\text{ iff conflicting ops order } T_i \\text{ before } T_j",
+        verified: "schedule acyclic",
       },
     ],
-    formulaTitle: "khosla safe exit gradient",
-    formulaUnit: "unit 2",
-    formulaMath: "G_E = \\frac{H}{d} \\cdot \\frac{1}{\\pi\\sqrt{\\lambda}}",
+    formulaTitle: "b+ tree internal order",
+    formulaUnit: "unit 3",
+    formulaMath: "p \\cdot P_{\\text{block}} + (p - 1)K_{\\text{key}} \\le B_{\\text{size}}",
     formulaVars: [
-      "h: total seepage head across weir (m)",
-      "d: depth of downstream sheet pile (m)",
-      "lambda: (1 + sqrt(1 + alpha^2)) / 2",
+      "p: max child pointers per node",
+      "p_block: block pointer bytes",
+      "k_key: search key byte width",
     ],
-    noteTitle: "piping failure threshold",
-    noteBody: "maintain factor of safety 4 to 5 for fine sand foundations.",
-    noteMath: "F.S. = \\frac{G_{\\text{critical}}}{G_E} \\ge 4.0",
+    noteTitle: "3nf vs bcnf check",
+    noteBody: "every non-trivial fd left side must be a superkey for bcnf.",
+    noteMath: "X \\to Y \\implies X \\text{ is superkey}",
   },
 ];
 
@@ -262,16 +255,16 @@ export function HeroSection() {
   // Real Dashboard Showcase State
   const [sidebarCompact, setSidebarCompact] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTabId>("checklist");
-  const [activeSubjectId, setActiveSubjectId] = useState<DemoSubjectId>("geotech");
+  const [activeSubjectId, setActiveSubjectId] = useState<DemoSubjectId>("algorithms");
   const [repeatFilter, setRepeatFilter] = useState<RepeatFilterId>("all");
   const [depthChoice, setDepthChoice] = useState<"concise" | "detailed">("detailed");
   const [autoCrop, setAutoCrop] = useState(true);
   const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({
-    "gt-1": true,
     "cs-1": true,
+    "os-1": true,
   });
   const [starredIds, setStarredIds] = useState<Record<string, boolean>>({
-    "gt-1": true,
+    "cs-1": true,
   });
   const [laterIds, setLaterIds] = useState<Record<string, boolean>>({});
 
@@ -381,7 +374,7 @@ export function HeroSection() {
                   </a>
                 ))}
               </nav>
-              <div className="mt-3 pt-3" style={{ borderTop: "1px solid var(--landing-divider)" }}>
+              <div className="mt-3 pt-2">
                 <Button
                   asChild
                   variant="blue"
@@ -446,7 +439,7 @@ export function HeroSection() {
             className="mx-auto mt-4 max-w-[540px] space-y-2.5"
           >
             <p className="text-[15px] leading-[24px] sm:text-[16px] sm:leading-[25px] lowercase text-muted-foreground">
-              turn old exam papers into what actually repeats on the test—right in your browser.
+              any exam paper sorted by what repeats—right in your browser.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <Badge variant="sky" className="text-[11px] lowercase">
@@ -490,7 +483,8 @@ export function HeroSection() {
               asChild
               variant="unstyled"
               size="lg"
-              className="h-11 w-full sm:w-auto rounded-full border border-border bg-card px-5 font-heading text-[13.5px] font-medium lowercase text-foreground shadow-sm transition-[background-color,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary/60 active:scale-[0.97]"
+              className="h-11 w-full sm:w-auto rounded-full px-5 font-heading text-[13.5px] font-medium lowercase text-foreground transition-[background-color,transform] duration-150 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-secondary active:scale-[0.97]"
+              style={{ backgroundColor: "var(--landing-surface-soft)" }}
             >
               <Link href="/workspace?action=build" prefetch={false}>
                 <GithubIcon className="h-4 w-4" aria-hidden="true" />
@@ -509,17 +503,14 @@ export function HeroSection() {
             delay: reducedMotion ? 0 : 0.16,
             ease: LANDING_EASE_OUT,
           }}
-          className="mt-8 rounded-[26px] border border-border/70 p-3 sm:p-5"
-          style={{ backgroundColor: "var(--landing-surface-soft)" }}
+          className="mt-8 rounded-[26px] p-3.5 sm:p-5"
+          style={{ background: "var(--landing-blue-frame-gradient)" }}
         >
           <div className="overflow-hidden rounded-[20px] bg-card shadow-[0_24px_60px_-15px_rgba(15,23,42,0.14)]">
             {/* Showcase Chrome Top Bar */}
             <div
               className="flex h-10 items-center justify-between px-4 text-[11.5px] lowercase text-muted-foreground"
-              style={{
-                backgroundColor: "var(--landing-surface-soft)",
-                borderBottom: "1px solid var(--landing-divider)",
-              }}
+              style={{ backgroundColor: "var(--landing-surface-soft)" }}
             >
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-foreground/15" />
@@ -543,10 +534,7 @@ export function HeroSection() {
                   "flex flex-col justify-between p-2.5 sm:p-3 transition-[grid-column] duration-200",
                   sidebarCompact ? "lg:col-span-1 items-center" : "lg:col-span-3"
                 )}
-                style={{
-                  backgroundColor: "var(--landing-surface-soft)",
-                  borderRight: "1px solid var(--landing-divider)",
-                }}
+                style={{ backgroundColor: "var(--landing-surface-soft)" }}
               >
                 <div className="space-y-3 w-full">
                   {/* Brand + Sidebar Collapse Button */}
@@ -628,7 +616,7 @@ export function HeroSection() {
 
                   {/* Real Subjects List inside Sidebar */}
                   {!sidebarCompact && (
-                    <div className="space-y-1.5 pt-2" style={{ borderTop: "1px solid var(--landing-divider)" }}>
+                    <div className="space-y-1.5 pt-2">
                       <div className="flex items-center justify-between px-2 text-[10.5px] font-heading font-semibold uppercase tracking-[0.04em] text-muted-foreground">
                         <span>subjects</span>
                         <Link
@@ -689,10 +677,7 @@ export function HeroSection() {
 
                 {/* Real Sidebar Footer: Local Folder Sync + BYOK Status */}
                 {!sidebarCompact && (
-                  <div
-                    className="mt-4 pt-3 space-y-1.5 text-[11px] lowercase"
-                    style={{ borderTop: "1px solid var(--landing-divider)" }}
-                  >
+                  <div className="mt-4 pt-2 space-y-1.5 text-[11px] lowercase">
                     <div className="flex items-center justify-between rounded-lg bg-card px-2.5 py-1.5 text-foreground">
                       <span className="inline-flex items-center gap-1.5 font-medium">
                         <Folder01Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -724,18 +709,13 @@ export function HeroSection() {
               >
                 {/* Dashboard Top Subject Bar */}
                 <div className="space-y-4">
-                  <div
-                    className="flex flex-wrap items-center justify-between gap-3 pb-3.5"
-                    style={{ borderBottom: "1px solid var(--landing-divider)" }}
-                  >
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <h2 className="font-heading text-[16px] sm:text-[18px] font-bold lowercase text-foreground truncate">
                         {activeSubject.name}
                       </h2>
                       <Badge variant="sky" className="text-[10.5px] lowercase">
-                        {activeSubject.id === "geotech"
-                          ? activeSubject.shortName
-                          : activeSubject.code}
+                        {activeSubject.code}
                       </Badge>
                     </div>
 
@@ -778,7 +758,10 @@ export function HeroSection() {
                         className="space-y-3.5"
                       >
                         {/* Mini Replica of Real Control Panel Filter Grid */}
-                        <div className="rounded-2xl border border-border/80 bg-card p-3 space-y-2">
+                        <div
+                          className="rounded-2xl p-3 space-y-2"
+                          style={{ backgroundColor: "var(--landing-surface-soft)" }}
+                        >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2 rounded-lg bg-secondary/60 px-2.5 py-1.5 text-[11.5px] text-muted-foreground flex-1 min-w-[180px]">
                               <Search01Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -851,7 +834,10 @@ export function HeroSection() {
                             </span>
                           </div>
 
-                          <div className="rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 space-y-2.5">
+                          <div
+                            className="rounded-2xl p-3.5 sm:p-4 space-y-2.5"
+                            style={{ backgroundColor: "var(--landing-surface-soft)" }}
+                          >
                             {/* Question Card Header: Checkbox + Badges Left, Action Island Right */}
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-1.5">
@@ -867,10 +853,10 @@ export function HeroSection() {
                                   }
                                   aria-label="mark showcase question complete"
                                   className={cn(
-                                    "checkbox-control flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border border-solid cursor-pointer transition-colors",
+                                    "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md cursor-pointer transition-colors",
                                     completedIds[activeQuestion.id]
-                                      ? "bg-[var(--checkbox-checked-bg)] text-[var(--checkbox-checked-fg)] border-transparent"
-                                      : "bg-[var(--checkbox-bg)] border-[var(--checkbox-border)]"
+                                      ? "bg-[var(--checkbox-checked-bg)] text-[var(--checkbox-checked-fg)]"
+                                      : "bg-card shadow-sm"
                                   )}
                                 >
                                   {completedIds[activeQuestion.id] && (
@@ -1129,10 +1115,7 @@ export function HeroSection() {
                 </div>
 
                 {/* Bottom Status Strip inside Dashboard Viewport */}
-                <div
-                  className="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] lowercase text-muted-foreground"
-                  style={{ borderTop: "1px solid var(--landing-divider)" }}
-                >
+                <div className="mt-4 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] lowercase text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <CpuIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                     <span>gemini 4 ready (your key)</span>

@@ -35,7 +35,7 @@ export default function AppError({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12 text-foreground">
-      <div className="w-full max-w-[440px] rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm space-y-4">
+      <div className="w-full max-w-[440px] rounded-2xl bg-card p-6 sm:p-8 text-center shadow-md space-y-4">
         <div className="space-y-1.5">
           <h1 className="font-heading text-xl font-bold lowercase text-foreground">
             {isChunkError ? "updating workspace assets" : "something went wrong"}
