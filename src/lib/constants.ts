@@ -64,14 +64,14 @@ export const GEMINI_MODEL_OPTIONS: GeminiModelOption[] = [
     tag: "Fast Frontier",
   },
   {
-    id: "gemini-4-carbon",
-    label: "Gemini 4 Carbon",
-    tag: "Deep",
-  },
-  {
     id: "gemini-3.8-flash",
     label: "Gemini 3.8 Flash",
-    tag: "Legacy Flash",
+    tag: "Flash",
+  },
+  {
+    id: "gemini-3.7-flash",
+    label: "Gemini 3.7 Flash",
+    tag: "Compact",
   },
 ];
 

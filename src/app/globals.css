@@ -295,6 +295,29 @@
     --ans-tag-border: rgba(30, 94, 58, 0.22);
     --ans-highlight-bg: rgba(30, 94, 58, 0.07);
     --ans-highlight-fg: #14532d;
+
+    /* Landing Architecture, B/W Canvas & 4-Pastel Tokens (Light Mode) */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --landing-canvas: #ffffff;
+    --landing-surface-soft: #f5f5f4;
+    --landing-surface-inner: #ffffff;
+    --landing-pill-shadow: 0 8px 28px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --landing-ink: #2563eb;
+    --landing-ink-fg: #ffffff;
+    --landing-rail: rgba(15, 23, 42, 0.08);
+    --landing-rail-dot: rgba(15, 23, 42, 0.28);
+    --landing-twill: rgba(15, 23, 42, 0.03);
+    --landing-glow: rgba(37, 99, 235, 0.08);
+    --landing-divider: rgba(15, 23, 42, 0.08);
+    --landing-shine-base: rgba(15, 23, 42, 0.14);
+    --landing-shine-idle: rgba(37, 99, 235, 0.45);
+    --landing-shine-active: #2563eb;
+    --landing-dot-base: rgba(15, 23, 42, 0.14);
+    --landing-dot-accent: rgba(37, 99, 235, 0.56);
+    --landing-watermark-from: rgba(15, 23, 42, 0.11);
+    --landing-watermark-to: rgba(15, 23, 42, 0);
   }
 
   .dark {
@@ -475,6 +498,109 @@
     --ans-tag-border: rgba(52, 211, 153, 0.25);
     --ans-highlight-bg: rgba(16, 185, 129, 0.12);
     --ans-highlight-fg: #a7f3d0;
+
+    /* Landing Architecture, B/W Canvas & 4-Pastel Tokens (Dark Mode) */
+    --landing-canvas: #09090b;
+    --landing-surface-soft: #141417;
+    --landing-surface-inner: #1b1b20;
+    --landing-pill-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --landing-ink: #ffffff;
+    --landing-ink-fg: #09090b;
+    --landing-rail: rgba(255, 255, 255, 0.09);
+    --landing-rail-dot: rgba(255, 255, 255, 0.32);
+    --landing-twill: rgba(255, 255, 255, 0.03);
+    --landing-glow: rgba(59, 130, 246, 0.15);
+    --landing-divider: rgba(255, 255, 255, 0.09);
+    --landing-shine-base: rgba(255, 255, 255, 0.16);
+    --landing-shine-idle: rgba(147, 197, 253, 0.52);
+    --landing-shine-active: #ffffff;
+    --landing-dot-base: rgba(255, 255, 255, 0.16);
+    --landing-dot-accent: rgba(147, 197, 253, 0.68);
+    --landing-watermark-from: rgba(255, 255, 255, 0.12);
+    --landing-watermark-to: rgba(255, 255, 255, 0);
+  }
+
+  /* Strict Light/White Theme Lock for Landing Page (independent of workspace theme) */
+  .landing-light-lock {
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 14%;
+    --primary: 217 91% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.5%;
+    --secondary-foreground: 222 47% 14%;
+    --muted: 210 40% 96.5%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 210 40% 96.5%;
+    --accent-foreground: 222 47% 14%;
+    --border: 214 32% 91%;
+    --input: 210 40% 96.5%;
+    --ring: 217 91% 54%;
+    --accent-blue-bg: #e8f0fe;
+    --accent-blue-fg: #1d4ed8;
+    --accent-blue-solid: #2563eb;
+    --accent-blue-ring: rgba(37, 99, 235, 0.25);
+    --btn-blue-start: #3478f6;
+    --btn-blue-end: #2563eb;
+    --btn-blue-shadow: rgba(37, 99, 235, 0.16);
+    --btn-surface-start: #ffffff;
+    --btn-surface-end: #f8fafc;
+    --surface-card-start: #ffffff;
+    --surface-card-end: #ffffff;
+    --surface-sheen-top: rgba(255, 255, 255, 0.85);
+    --pill-active-start: #ffffff;
+    --pill-active-end: #ffffff;
+    --checkbox-bg: #ffffff;
+    --checkbox-border: #cbd5e1;
+    --checkbox-hover-bg: #f1f5f9;
+    --checkbox-checked-bg: rgba(37, 99, 235, 0.12);
+    --checkbox-checked-fg: #1d4ed8;
+    --switch-unchecked-bg: #cbd5e1;
+    --switch-checked-bg: #2563eb;
+    --switch-thumb-bg: #ffffff;
+    --island-bg: 210 40% 96.5%;
+    --island-icon: 222 47% 32%;
+    --island-btn-hover: 0 0% 100%;
+    --island-star: 38 92% 50%;
+    --island-star-bg: 38 92% 50% / 0.14;
+    --island-later: 217 91% 55%;
+    --island-later-bg: 217 91% 55% / 0.14;
+    --badge-year-2025-bg: #eaf4ed;
+    --badge-year-2025-fg: #1e5e3a;
+    --badge-year-2024-bg: #e8f0fe;
+    --badge-year-2024-fg: #1d4ed8;
+    --badge-year-2023-bg: #f2eefa;
+    --badge-year-2023-fg: #5d3b9e;
+    --badge-year-2022-bg: #fdf3e7;
+    --badge-year-2022-fg: #8a4b16;
+    --badge-repeat-4x-bg: #dbeafe;
+    --badge-repeat-4x-fg: #1d4ed8;
+    --badge-repeat-3x-bg: #e8f0fe;
+    --badge-repeat-3x-fg: #1d4ed8;
+    --badge-repeat-2x-bg: #f0f5ff;
+    --badge-repeat-2x-fg: #2563eb;
+    --pastel-sage-bg: #eaf4ed;
+    --pastel-sage-foreground: #1e5e3a;
+    --pastel-peach-bg: #fdf3e7;
+    --pastel-peach-foreground: #8a4b16;
+    --pastel-sky-bg: #e8f0fe;
+    --pastel-sky-foreground: #1d4ed8;
+    --pastel-lavender-bg: #f2eefa;
+    --pastel-lavender-foreground: #5d3b9e;
+    --ans-muted-bg: rgba(30, 94, 58, 0.05);
+    --ans-pill-bg: #eaf4ed;
+    --ans-pill-fg: #1e5e3a;
+    --landing-canvas: #ffffff;
+    --landing-surface-soft: #f8fafc;
+    --landing-surface-inner: #ffffff;
+    --landing-pill-shadow: 0 8px 28px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --landing-ink: #2563eb;
+    --landing-ink-fg: #ffffff;
+    --landing-divider: rgba(15, 23, 42, 0.07);
   }
 }
 
@@ -2814,6 +2940,32 @@ i.hgi-stroke {
 
 .icon-stroke-secondary {
   opacity: var(--icon-stroke-secondary);
+}
+
+/* Hardware-accelerated landing marquee ribbon */
+@keyframes landingMarqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-marquee-track[data-paused="false"] {
+    animation: landingMarqueeScroll 34s linear infinite;
+  }
+}
+
+.landing-marquee-track[data-paused="true"] {
+  animation-play-state: paused;
 }
 
 /* Tactile Keyboard Keycap Badge */

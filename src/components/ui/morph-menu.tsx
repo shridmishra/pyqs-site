@@ -47,6 +47,7 @@ export function MorphMenu({
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderedOpen, setRenderedOpen] = useState(open);
   const [contentVisible, setContentVisible] = useState(false);
+  const showMenu = open || renderedOpen;
   const hasOpenedRef = useRef(false);
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -113,7 +114,7 @@ export function MorphMenu({
   return (
     <div ref={containerRef} className="relative flex items-center">
       {/* Under-trigger resting morph anchor (never hides or covers trigger) */}
-      {!renderedOpen && (
+      {!showMenu && (
         <motion.div
           layoutId={morphId}
           initial={hasOpenedRef.current ? { opacity: 1 } : false}
@@ -141,7 +142,7 @@ export function MorphMenu({
         {trigger}
       </Button>
 
-      {renderedOpen && (
+      {showMenu && (
         <motion.div
           layoutId={morphId}
           initial={{ opacity: 0 }}

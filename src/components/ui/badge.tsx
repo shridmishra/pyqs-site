@@ -27,6 +27,7 @@ const badgeVariants = cva(
         repeat2x: "bg-[var(--badge-repeat-2x-bg)] text-[var(--badge-repeat-2x-fg)]",
         sky: "bg-[var(--accent-blue-bg)] text-[var(--accent-blue-fg)]",
         sage: "bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-foreground)]",
+        lavender: "bg-[var(--pastel-lavender-bg)] text-[var(--pastel-lavender-foreground)]",
         peach: "bg-[var(--pastel-peach-bg)] text-[var(--pastel-peach-foreground)]",
         done: "bg-[var(--pastel-done-bg)] text-[var(--pastel-done-foreground)]",
       },

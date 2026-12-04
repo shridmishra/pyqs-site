@@ -42,6 +42,7 @@ export function MorphDialog({
 }: MorphDialogProps) {
   const [renderedOpen, setRenderedOpen] = useState(open);
   const [contentVisible, setContentVisible] = useState(false);
+  const showDialog = open || renderedOpen;
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -94,7 +95,7 @@ export function MorphDialog({
   return (
     <>
       <AnimatePresence>
-        {renderedOpen && (
+        {showDialog && (
           <motion.div
             key="morph-dialog-backdrop"
             initial={{ opacity: 0 }}
@@ -108,7 +109,7 @@ export function MorphDialog({
         )}
       </AnimatePresence>
 
-      {renderedOpen && (
+      {showDialog && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-none"
           role="presentation"

@@ -321,20 +321,8 @@ export const ControlPanel = React.memo(function ControlPanel({
                           ? `Unit ${u}: ${prog.done}/${prog.total} done (${pct}%)`
                           : undefined
                       }
-                      className={prog && prog.total > 0 ? "pb-1" : undefined}
                     >
-                      <span>{u === "all" ? "All" : `Unit ${u}`}</span>
-                      {prog && prog.total > 0 && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -bottom-[3px] left-0.5 right-0.5 h-[2px] rounded-full bg-foreground/10 overflow-hidden"
-                        >
-                          <span
-                            className="block h-full rounded-full bg-[var(--accent-blue-solid)] transition-all duration-300"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </span>
-                      )}
+                      {u === "all" ? "All" : `Unit ${u}`}
                     </FilterButton>
                   );
                 })

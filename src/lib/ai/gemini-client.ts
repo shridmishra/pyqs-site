@@ -43,6 +43,7 @@ export function isExcludedModel(id: string): boolean {
   if (!lower.startsWith("gemini-")) return true;
   if (
     lower.includes("argon") ||
+    lower.includes("carbon") ||
     lower.includes("flash-lite") ||
     lower.includes("embedding") ||
     lower.includes("-tts") ||
@@ -125,29 +126,79 @@ export async function listAvailableGeminiModels(
   }
 
   collected.sort((a, b) => scoreModelPriority(b.id) - scoreModelPriority(a.id));
-  return collected.slice(0, 5);
+  return collected.slice(0, 4);
+}
+
+export interface ValidateGeminiKeyResult {
+  ok: boolean;
+  models?: GeminiModelOption[];
+  testedModel?: string;
+  responseText?: string;
+  latencyMs?: number;
+  error?: string;
 }
 
 export async function validateGeminiKey(
   apiKey: string,
   model: string = DEFAULT_GEMINI_MODEL
-): Promise<{ ok: boolean; models?: GeminiModelOption[]; error?: string }> {
+): Promise<ValidateGeminiKeyResult> {
   try {
     const ai = createGeminiClient(apiKey);
+    let models: GeminiModelOption[] = [];
     try {
-      const models = await listAvailableGeminiModels(apiKey);
-      if (models.length > 0) {
-        return { ok: true, models };
-      }
+      models = await listAvailableGeminiModels(apiKey);
     } catch {
-      // Fallback to minimal generateContent ping if list is restricted
+      // Proceed to direct generateContent test if model listing is restricted
     }
 
-    await ai.models.generateContent({
-      model: model || DEFAULT_GEMINI_MODEL,
-      contents: "Reply with OK.",
-    });
-    return { ok: true };
+    const candidates = Array.from(
+      new Set(
+        [
+          model || DEFAULT_GEMINI_MODEL,
+          ...(models.map((m) => m.id)),
+          DEFAULT_GEMINI_MODEL,
+        ].filter(Boolean)
+      )
+    );
+
+    let lastErr: unknown = null;
+    for (const candidateModel of candidates) {
+      try {
+        const started = typeof performance !== "undefined" ? performance.now() : Date.now();
+        const res = await ai.models.generateContent({
+          model: candidateModel,
+          contents: "Reply with exactly: OK",
+          config: supportsThinkingLevel(candidateModel)
+            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : undefined,
+        });
+        const ended = typeof performance !== "undefined" ? performance.now() : Date.now();
+        const text = (res.text || "").trim();
+        return {
+          ok: true,
+          models: models.length > 0 ? models : undefined,
+          testedModel: candidateModel,
+          responseText: text || "OK",
+          latencyMs: Math.max(1, Math.round(ended - started)),
+        };
+      } catch (err) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : String(err || "");
+        // Only fall through to next candidate on model-unavailable errors; fail fast on invalid key/quota
+        if (
+          msg.includes("API_KEY_INVALID") ||
+          msg.includes("401") ||
+          msg.includes("API key not valid")
+        ) {
+          throw err;
+        }
+        if (!msg.includes("404") && !msg.toLowerCase().includes("not found")) {
+          throw err;
+        }
+      }
+    }
+
+    throw lastErr || new Error("Could not find a working Gemini model for this key.");
   } catch (err) {
     return { ok: false, error: formatGeminiError(err) };
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import { MorphAnchor } from "@/components/ui/morph-dialog";
@@ -15,6 +16,9 @@ import {
   UserIcon,
   Lock01Icon as LockIcon,
   Note01Icon as NoteIcon,
+  Task01Icon as ClipboardCheckIcon,
+  FunctionOfXIcon,
+  Calendar03Icon as CalendarIcon,
   Search01Icon,
   Menu01Icon,
 } from "@/components/ui/icons";
@@ -23,6 +27,13 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { HoverTrack } from "@/components/ui/hover-track";
 import { MorphMenu } from "@/components/ui/morph-menu";
+import { BrandLogo } from "@/components/common/brand-logo";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { GEMINI_MODEL_OPTIONS, GeminiModelOption } from "@/lib/constants";
 import { IntelligenceLevel, SubjectOption } from "@/types";
 import { cn } from "@/lib/utils";
@@ -36,6 +47,7 @@ interface HeaderProps {
   subjects?: SubjectOption[];
   subjectName?: string;
   enableFormulas?: boolean;
+  notesCount?: number;
   hasApiKey?: boolean;
   apiKey?: string;
   preferredModel?: string;
@@ -64,6 +76,7 @@ export const Header = React.memo(function Header({
   subjects = [],
   subjectName = "Starter Template",
   enableFormulas = true,
+  notesCount = 0,
   hasApiKey = false,
   apiKey = "",
   preferredModel = "gemini-4-hydrogen",
@@ -86,9 +99,10 @@ export const Header = React.memo(function Header({
 
   const [isVisible, setIsVisible] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const menuOpenRef = useRef(false);
-  menuOpenRef.current = dropdownOpen || avatarMenuOpen;
+  menuOpenRef.current = dropdownOpen || viewMenuOpen || avatarMenuOpen;
 
   useEffect(() => {
     setIsVisible(true);
@@ -139,6 +153,37 @@ export const Header = React.memo(function Header({
   const availableSubjects = subjects.filter((s) => s.status !== "planned");
 
   const keyConfigured = Boolean(apiKey.trim() || hasApiKey);
+  const hasCreatedSubject = availableSubjects.some((s) => Boolean(s.is_custom));
+  const isStarterWithoutSetup = !keyConfigured && !hasCreatedSubject;
+
+  const viewOptions = [
+    {
+      id: "checklist" as const,
+      label: "Checklist",
+      icon: ClipboardCheckIcon,
+    },
+    ...(enableFormulas
+      ? [
+          {
+            id: "formulas" as const,
+            label: "Formulas",
+            icon: FunctionOfXIcon,
+          },
+        ]
+      : []),
+    {
+      id: "timetable" as const,
+      label: "Timetable",
+      icon: CalendarIcon,
+    },
+    {
+      id: "notes" as const,
+      label: "Notes Archive",
+      icon: NoteIcon,
+      badge: notesCount > 0 ? String(notesCount) : undefined,
+    },
+  ];
+  const currentView = viewOptions.find((v) => v.id === activeTab) || viewOptions[0];
   const maskedKey = maskApiKey(apiKey);
   const modelCatalog =
     availableModels && availableModels.length > 0
@@ -160,6 +205,7 @@ export const Header = React.memo(function Header({
             className="fixed inset-0 z-30 bg-background/50 backdrop-blur-[2px] cursor-pointer"
             onClick={() => {
               setDropdownOpen(false);
+              setViewMenuOpen(false);
               setAvatarMenuOpen(false);
             }}
             aria-hidden="true"
@@ -193,14 +239,16 @@ export const Header = React.memo(function Header({
               </Button>
             )}
             <Button
-              type="button"
+              asChild
               variant="ghost"
               size="sm"
-              onClick={() => setActiveTab("checklist")}
-              className="hidden sm:inline-flex md:hidden h-8 px-2 rounded-lg font-heading text-sm font-bold tracking-tight text-foreground hover:bg-secondary/70 shrink-0"
-              title="pyqs.site"
+              className="hidden sm:inline-flex md:hidden h-8 px-2 rounded-lg font-heading text-sm font-bold tracking-tight text-foreground hover:bg-secondary/70 shrink-0 gap-1.5"
+              title="Back to pyqs.site overview"
             >
-              pyqs.site
+              <Link href="/">
+                <BrandLogo className="h-5 w-5" />
+                <span>pyqs.site</span>
+              </Link>
             </Button>
             <span
               className="hidden sm:inline md:hidden text-muted-foreground/35 select-none text-sm shrink-0"
@@ -211,7 +259,13 @@ export const Header = React.memo(function Header({
             {onSelectSubject ? (
               <MorphMenu
                 open={dropdownOpen}
-                onOpenChange={setDropdownOpen}
+                onOpenChange={(open) => {
+                  setDropdownOpen(open);
+                  if (open) {
+                    setViewMenuOpen(false);
+                    setAvatarMenuOpen(false);
+                  }
+                }}
                 morphId="morph-subject-menu"
                 align="left"
                 triggerRadius={8}
@@ -365,14 +419,75 @@ export const Header = React.memo(function Header({
               </div>
             )}
 
-            {/* Contextual View Breadcrumb (Desktop) */}
+            {/* Contextual View Switcher Breadcrumb (Desktop) */}
             <div className="hidden md:flex items-center gap-1.5 text-xs font-heading text-muted-foreground shrink-0">
               <span aria-hidden="true" className="text-muted-foreground/40">
                 /
               </span>
-              <span className="font-medium text-foreground capitalize">
-                {activeTab === "notes" ? "Notes Archive" : activeTab}
-              </span>
+              <DropdownMenu
+                modal={false}
+                open={viewMenuOpen}
+                onOpenChange={(open) => {
+                  setViewMenuOpen(open);
+                  if (open) {
+                    setDropdownOpen(false);
+                    setAvatarMenuOpen(false);
+                  }
+                }}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="unstyled"
+                    className="flex h-auto items-center rounded-md px-1 py-0.5 text-xs font-heading font-medium text-foreground/90 hover:text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                    title={`Switch page (${currentView.label})`}
+                    aria-label="Switch workspace page"
+                  >
+                    <span>{currentView.label}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={8}
+                  className="w-40 p-1 border border-border/40"
+                >
+                  {viewOptions.map((item) => {
+                    const isSelected = activeTab === item.id;
+                    const ItemIcon = item.icon;
+                    return (
+                      <DropdownMenuItem
+                        key={item.id}
+                        onSelect={() => {
+                          setActiveTab(item.id);
+                          setViewMenuOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs font-heading cursor-pointer",
+                          isSelected
+                            ? "bg-secondary/75 text-foreground font-medium"
+                            : "text-muted-foreground hover:text-foreground focus:bg-secondary/50 focus:text-foreground"
+                        )}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <ItemIcon
+                            className={cn(
+                              "h-3.5 w-3.5 shrink-0",
+                              isSelected ? "text-foreground" : "text-muted-foreground"
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {item.badge && (
+                          <span className="text-[10px] tabular-nums text-muted-foreground shrink-0">
+                            {item.badge}
+                          </span>
+                        )}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 
@@ -390,13 +505,21 @@ export const Header = React.memo(function Header({
                   variant="outline"
                   size="sm"
                   onClick={onOpenCommandPalette}
-                  className="relative z-10 h-8 px-2 sm:px-2.5 rounded-full text-xs text-muted-foreground hover:text-foreground gap-1.5"
+                  className={cn(
+                    "relative z-10 h-8 rounded-full text-xs text-muted-foreground hover:text-foreground transition-all",
+                    "px-2.5 justify-center gap-1.5 sm:justify-between sm:px-3",
+                    isStarterWithoutSetup
+                      ? "sm:w-56 md:w-64 lg:w-72"
+                      : "sm:w-44 md:w-52 lg:w-56"
+                  )}
                   title="Open Command Palette (⌘K)"
                   aria-label="Open Command Palette"
                 >
-                  <Search01Icon className="h-3.5 w-3.5" />
-                  <span className="hidden lg:inline">Search</span>
-                  <kbd className="hidden sm:inline-flex items-center rounded px-1 py-0.5 text-[10px] font-heading font-medium bg-secondary/80 text-muted-foreground leading-none">
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Search01Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="hidden sm:inline truncate">Search...</span>
+                  </span>
+                  <kbd className="hidden sm:inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-heading font-medium bg-secondary/80 text-muted-foreground leading-none shrink-0">
                     ⌘K
                   </kbd>
                 </Button>
@@ -404,7 +527,13 @@ export const Header = React.memo(function Header({
             )}
             <MorphMenu
               open={avatarMenuOpen}
-              onOpenChange={setAvatarMenuOpen}
+              onOpenChange={(open) => {
+                setAvatarMenuOpen(open);
+                if (open) {
+                  setDropdownOpen(false);
+                  setViewMenuOpen(false);
+                }
+              }}
               morphId="morph-profile-menu"
               align="right"
               triggerRadius={18}

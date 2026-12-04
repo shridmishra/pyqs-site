@@ -165,21 +165,34 @@ export function SubjectBuilderDialog({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
-    setDraftKey(apiKey);
+    if (!open) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (wasOpenRef.current) return;
+    wasOpenRef.current = true;
+
+    let active = true;
+    const initialKey = apiKey;
     const validInitialModel =
       preferredModel && !isExcludedModel(preferredModel)
         ? preferredModel
         : DEFAULT_GEMINI_MODEL;
+
+    setDraftKey(initialKey);
     setModel(validInitialModel);
     setLevel(intelligence || DEFAULT_INTELLIGENCE_LEVEL);
     setErrorMsg(null);
     setProgress(null);
 
+    const filterFour = (list: GeminiModelOption[]) =>
+      list.filter((m) => !isExcludedModel(m.id)).slice(0, 4);
+
     if (availableModels && availableModels.length > 0) {
-      const filtered = availableModels.filter((m) => !isExcludedModel(m.id));
+      const filtered = filterFour(availableModels);
       setModelList(filtered.length > 0 ? filtered : GEMINI_MODEL_OPTIONS);
     } else {
       setModelList(GEMINI_MODEL_OPTIONS);
@@ -198,33 +211,39 @@ export function SubjectBuilderDialog({
       setActiveBatchId(b1.id);
     }
 
-    // Always re-check live available models when opening wizard if key exists
-    if (apiKey.trim()) {
-      listAvailableGeminiModels(apiKey)
+    // Defer live model refresh until after dialog open morph finishes cleanly
+    const timer = window.setTimeout(() => {
+      if (!active || !initialKey.trim()) return;
+      listAvailableGeminiModels(initialKey)
         .then((liveModels) => {
-          if (liveModels.length > 0) {
-            setModelList(liveModels);
-            onAvailableModelsChange?.(liveModels);
-            localStorage.setItem(
-              STORAGE_KEYS.GEMINI_MODELS_CACHE,
-              JSON.stringify(liveModels)
-            );
-            localStorage.setItem(
-              STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
-              String(Date.now())
-            );
-            if (!liveModels.some((m) => m.id === validInitialModel)) {
-              const preferred =
-                liveModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
-                liveModels[0].id;
-              setModel(preferred);
-              onPreferredModelChange(preferred);
-              localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
-            }
+          const trimmedModels = filterFour(liveModels);
+          if (!active || trimmedModels.length === 0) return;
+          setModelList(trimmedModels);
+          onAvailableModelsChange?.(trimmedModels);
+          localStorage.setItem(
+            STORAGE_KEYS.GEMINI_MODELS_CACHE,
+            JSON.stringify(trimmedModels)
+          );
+          localStorage.setItem(
+            STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
+            String(Date.now())
+          );
+          if (!trimmedModels.some((m) => m.id === validInitialModel)) {
+            const preferred =
+              trimmedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
+              trimmedModels[0].id;
+            setModel(preferred);
+            onPreferredModelChange(preferred);
+            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
           }
         })
         .catch(() => {});
-    }
+    }, 240);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [
     open,
     mode,

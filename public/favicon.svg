@@ -1,17 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
   <style>
     @media (prefers-color-scheme: light) {
-      .bg { fill: #18181b; }
-      .border { stroke: rgba(0, 0, 0, 0.15); }
-      .glyph { fill: #ffffff; }
+      .accent-top { stop-color: #3478f6; }
+      .accent-bot { stop-color: #2563eb; }
     }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #09090b; }
-      .border { stroke: rgba(255, 255, 255, 0.16); }
-      .glyph { fill: #fcfcfd; }
+      .accent-top { stop-color: #3b82f6; }
+      .accent-bot { stop-color: #2563eb; }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="7" fill="#09090b"/>
-  <rect class="border" x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-  <path class="glyph" fill-rule="evenodd" d="M8 6h10a6 6 0 0 1 0 12h-6v8H8V6zm4 4v4h6a2 2 0 0 0 0-4h-6z" fill="#fcfcfd"/>
+  <defs>
+    <linearGradient id="fav-grad" x1="0" y1="6" x2="0" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" class="accent-top" stop-color="#3478f6" />
+      <stop offset="100%" class="accent-bot" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="48" fill="#ffffff" />
+  <g transform="translate(14.4 14.4) scale(0.7)">
+    <path
+      d="M 12 20 A 14 14 0 0 1 26 6 H 55 A 29 29 0 0 1 55 64 H 27.5 A 10.5 10.5 0 0 0 27.5 85 H 57 A 2.5 2.5 0 0 1 57 90 H 27.5 A 15.5 15.5 0 0 1 12 74.5 V 20 Z"
+      fill="url(#fav-grad)"
+    />
+    <rect x="24" y="72" width="35.5" height="5" rx="2.5" fill="url(#fav-grad)" />
+  </g>
 </svg>

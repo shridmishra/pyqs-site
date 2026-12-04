@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -13,7 +14,6 @@ import {
   Lock01Icon as LockIcon,
   Note01Icon as NoteIcon,
   FunctionOfXIcon,
-  Search01Icon,
   SidebarLeftIcon,
   Cancel01Icon,
 } from "@/components/ui/icons";
@@ -25,6 +25,7 @@ import {
   type HoverTrackRenderApi,
 } from "@/components/ui/hover-track";
 import { MorphAnchor } from "@/components/ui/morph-dialog";
+import { BrandLogo } from "@/components/common/brand-logo";
 import {
   Tooltip,
   TooltipTrigger,
@@ -51,10 +52,8 @@ interface SidebarProps {
   onOpenCreateSubject: (morphId?: string) => void;
   onOpenAppendPaper?: (morphId?: string) => void;
   onOpenStorageSettings: (morphId?: string) => void;
-  onOpenCommandPalette: (morphId?: string) => void;
   activeBuilderMorphId?: string;
   activeSettingsMorphId?: string;
-  activeCommandMorphId?: string;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
 }
@@ -309,10 +308,8 @@ export const Sidebar = React.memo(function Sidebar({
   onOpenCreateSubject,
   onOpenAppendPaper,
   onOpenStorageSettings,
-  onOpenCommandPalette,
   activeBuilderMorphId,
   activeSettingsMorphId,
-  activeCommandMorphId,
   mobileOpen,
   onMobileOpenChange,
 }: SidebarProps) {
@@ -398,10 +395,10 @@ export const Sidebar = React.memo(function Sidebar({
 
     return (
       <div className="flex h-full flex-col justify-between p-3 gap-3 overflow-hidden">
-        {/* Top Section: Brand, Search, Navigation, Subjects */}
+        {/* Top Section: Brand, Navigation, Subjects */}
         <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-hidden">
           {/* Brand Header (Icon stays aligned without jumping during collapse) */}
-          <div className="flex h-8 items-center justify-between gap-2 shrink-0 px-1.5">
+          <div className="flex h-9 items-center justify-between gap-2 shrink-0 px-1.5">
             <AnimatePresence initial={false}>
               {!isCompact && (
                 <motion.div
@@ -413,21 +410,17 @@ export const Sidebar = React.memo(function Sidebar({
                   className="min-w-0 overflow-hidden"
                 >
                   <Button
-                    type="button"
+                    asChild
                     variant="unstyled"
                     size="sm"
-                    onClick={() => {
-                      setActiveTab("checklist");
-                      closeDrawerIfMobile();
-                    }}
-                    className="h-8 px-0.5 justify-start font-heading text-sm font-bold tracking-tight text-foreground hover:opacity-85 transition-opacity whitespace-nowrap"
+                    className="h-9 px-0.5 justify-start font-heading text-base font-bold tracking-tight text-foreground hover:opacity-85 transition-opacity whitespace-nowrap"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg btn-blue-3d text-white text-[11px] font-bold">
-                        P
+                    <Link href="/" onClick={closeDrawerIfMobile} title="Back to pyqs.site overview">
+                      <span className="inline-flex items-center gap-2.5">
+                        <BrandLogo className="h-7 w-7" />
+                        <span>pyqs.site</span>
                       </span>
-                      <span>pyqs.site</span>
-                    </span>
+                    </Link>
                   </Button>
                 </motion.div>
               )}
@@ -464,62 +457,6 @@ export const Sidebar = React.memo(function Sidebar({
               </Tooltip>
             )}
           </div>
-
-          {/* Command Search Trigger (Icon anchored in place + under-trigger morph anchor) */}
-          {(() => {
-            const searchBtn = (
-              <div className="relative w-full shrink-0">
-                <MorphAnchor
-                  morphId={isMobileDrawer ? undefined : "morph-command-sidebar"}
-                  active={!isMobileDrawer && activeCommandMorphId === "morph-command-sidebar"}
-                  radius={12}
-                />
-                <Button
-                  type="button"
-                  variant="unstyled"
-                  onClick={() => {
-                    closeDrawerIfMobile();
-                    onOpenCommandPalette(
-                      isMobileDrawer ? undefined : "morph-command-sidebar"
-                    );
-                  }}
-                  className="input-recessed relative z-10 flex h-9 w-full items-center justify-start overflow-hidden rounded-xl bg-secondary/45 px-3.5 text-xs text-muted-foreground hover:bg-secondary/70 hover:text-foreground transition-colors shrink-0"
-                  aria-label="Quick Search (⌘K)"
-                >
-                  <Search01Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <AnimatePresence initial={false}>
-                    {!isCompact && (
-                      <motion.span
-                        key="search-label"
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "100%" }}
-                        exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="min-w-0 overflow-hidden whitespace-nowrap font-heading"
-                      >
-                        <span className="flex w-full items-center justify-between gap-2 pl-2.5">
-                          <span className="truncate">Quick Search...</span>
-                          <kbd className="rounded px-1.5 py-0.5 text-[10px] font-heading font-medium bg-card/85 text-muted-foreground leading-none shrink-0">
-                            ⌘K
-                          </kbd>
-                        </span>
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </Button>
-              </div>
-            );
-
-            if (isCompact) {
-              return (
-                <Tooltip>
-                  <TooltipTrigger asChild>{searchBtn}</TooltipTrigger>
-                  <TooltipContent side="right">Quick Search (⌘K)</TooltipContent>
-                </Tooltip>
-              );
-            }
-            return searchBtn;
-          })()}
 
           {/* Primary Navigation (Main Visual Anchor with Shared Sliding Hover) */}
           <div className="space-y-1 shrink-0">
