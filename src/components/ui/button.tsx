@@ -18,6 +18,7 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground btn-surface-3d hover:bg-secondary/80",
         blue: "btn-blue-3d text-white",
+        github: "btn-github-3d",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         unstyled: "",

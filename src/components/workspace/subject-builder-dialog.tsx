@@ -27,20 +27,25 @@ import {
 } from "@/components/ui/icons";
 import { toast } from "@/components/ui/sonner";
 import {
+  CLAUDE_MODEL_OPTIONS,
+  DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_INTELLIGENCE_LEVEL,
   GEMINI_MODEL_OPTIONS,
-  GeminiModelOption,
+  ModelOption,
   STORAGE_KEYS,
 } from "@/lib/constants";
 import { fileToPyqAttachment } from "@/lib/ai/image-cropper";
-import { formatGeminiError, isExcludedModel, listAvailableGeminiModels } from "@/lib/ai/gemini-client";
+import { isExcludedModel, listAvailableGeminiModels } from "@/lib/ai/gemini-client";
+import { isExcludedClaudeModel, listAvailableClaudeModels } from "@/lib/ai/claude-client";
 import {
-  appendPaperToSubjectWithGemini,
-  generateCustomSubjectWithGemini,
+  appendPaperToSubject,
+  formatAiError,
+  generateCustomSubject,
 } from "@/lib/ai/subject-generator";
 import { saveSubjectToIdb, syncSingleSubjectToFolder } from "@/lib/storage";
 import {
+  AiProvider,
   GenerationModeOption,
   GenerationProgress,
   IntelligenceLevel,
@@ -59,14 +64,22 @@ interface SubjectBuilderDialogProps {
   onMorphRelease?: () => void;
   mode: "create" | "append";
   existingDataset?: SubjectDataset | null;
-  apiKey: string;
-  onApiKeyChange: (key: string) => void;
-  preferredModel: string;
-  onPreferredModelChange: (model: string) => void;
+  provider: AiProvider;
+  onProviderChange: (provider: AiProvider) => void;
+  geminiKey: string;
+  onGeminiKeyChange: (key: string) => void;
+  claudeKey: string;
+  onClaudeKeyChange: (key: string) => void;
+  geminiModel: string;
+  onGeminiModelChange: (model: string) => void;
+  claudeModel: string;
+  onClaudeModelChange: (model: string) => void;
   intelligence: IntelligenceLevel;
   onIntelligenceChange: (level: IntelligenceLevel) => void;
-  availableModels?: GeminiModelOption[];
-  onAvailableModelsChange?: (models: GeminiModelOption[]) => void;
+  geminiModels?: ModelOption[];
+  onGeminiModelsChange?: (models: ModelOption[]) => void;
+  claudeModels?: ModelOption[];
+  onClaudeModelsChange?: (models: ModelOption[]) => void;
   onSubjectReady: (dataset: SubjectDataset) => void;
 }
 
@@ -121,18 +134,33 @@ export function SubjectBuilderDialog({
   onMorphRelease,
   mode,
   existingDataset,
-  apiKey,
-  onApiKeyChange,
-  preferredModel,
-  onPreferredModelChange,
+  provider,
+  onProviderChange,
+  geminiKey,
+  onGeminiKeyChange,
+  claudeKey,
+  onClaudeKeyChange,
+  geminiModel,
+  onGeminiModelChange,
+  claudeModel,
+  onClaudeModelChange,
   intelligence,
   onIntelligenceChange,
-  availableModels,
-  onAvailableModelsChange,
+  geminiModels,
+  onGeminiModelsChange,
+  claudeModels,
+  onClaudeModelsChange,
   onSubjectReady,
 }: SubjectBuilderDialogProps) {
+  const isClaude = provider === "claude";
+  const activeSavedKey = isClaude ? claudeKey : geminiKey;
+  const activePreferredModel = isClaude ? claudeModel : geminiModel;
+
   const [step, setStep] = useState<1 | 2 | 3>(mode === "append" ? 2 : 1);
-  const [draftKey, setDraftKey] = useState(apiKey);
+  const [draftGeminiKey, setDraftGeminiKey] = useState(geminiKey);
+  const [draftClaudeKey, setDraftClaudeKey] = useState(claudeKey);
+  const draftKey = isClaude ? draftClaudeKey : draftGeminiKey;
+  const setDraftKey = isClaude ? setDraftClaudeKey : setDraftGeminiKey;
   const [showKey, setShowKey] = useState(false);
 
   // Subject Identity (Labels above inputs)
@@ -145,15 +173,25 @@ export function SubjectBuilderDialog({
   const [markingScheme, setMarkingScheme] = useState<string>("Auto-detect");
   const [solutionStyle, setSolutionStyle] = useState<SolutionStyleOption>("detailed");
   const [generationMode, setGenerationMode] = useState<GenerationModeOption>("full");
-  const [model, setModel] = useState(preferredModel || DEFAULT_GEMINI_MODEL);
+  const [geminiModelChoice, setGeminiModelChoice] = useState(
+    geminiModel || DEFAULT_GEMINI_MODEL
+  );
+  const [claudeModelChoice, setClaudeModelChoice] = useState(
+    claudeModel || DEFAULT_CLAUDE_MODEL
+  );
+  const model = isClaude ? claudeModelChoice : geminiModelChoice;
+  const setModel = isClaude ? setClaudeModelChoice : setGeminiModelChoice;
+
   const [level, setLevel] = useState<IntelligenceLevel>(
     intelligence || DEFAULT_INTELLIGENCE_LEVEL
   );
-  const [modelList, setModelList] = useState<GeminiModelOption[]>(
-    availableModels && availableModels.length > 0
-      ? availableModels
-      : GEMINI_MODEL_OPTIONS
+  const [geminiModelList, setGeminiModelList] = useState<ModelOption[]>(
+    geminiModels && geminiModels.length > 0 ? geminiModels : GEMINI_MODEL_OPTIONS
   );
+  const [claudeModelList, setClaudeModelList] = useState<ModelOption[]>(
+    claudeModels && claudeModels.length > 0 ? claudeModels : CLAUDE_MODEL_OPTIONS
+  );
+  const modelList = isClaude ? claudeModelList : geminiModelList;
 
   // PYQ Paper Batches
   const [batches, setBatches] = useState<PyqPaperBatch[]>([createEmptyBatch("2025")]);
@@ -176,26 +214,40 @@ export function SubjectBuilderDialog({
     wasOpenRef.current = true;
 
     let active = true;
-    const initialKey = apiKey;
-    const validInitialModel =
-      preferredModel && !isExcludedModel(preferredModel)
-        ? preferredModel
+    const validGeminiModel =
+      geminiModel && !isExcludedModel(geminiModel)
+        ? geminiModel
         : DEFAULT_GEMINI_MODEL;
+    const validClaudeModel =
+      claudeModel && !isExcludedClaudeModel(claudeModel)
+        ? claudeModel
+        : DEFAULT_CLAUDE_MODEL;
 
-    setDraftKey(initialKey);
-    setModel(validInitialModel);
+    setDraftGeminiKey(geminiKey);
+    setDraftClaudeKey(claudeKey);
+    setGeminiModelChoice(validGeminiModel);
+    setClaudeModelChoice(validClaudeModel);
     setLevel(intelligence || DEFAULT_INTELLIGENCE_LEVEL);
     setErrorMsg(null);
     setProgress(null);
 
-    const filterFour = (list: GeminiModelOption[]) =>
+    const filterGeminiFour = (list: ModelOption[]) =>
       list.filter((m) => !isExcludedModel(m.id)).slice(0, 4);
+    const filterClaudeFour = (list: ModelOption[]) =>
+      list.filter((m) => !isExcludedClaudeModel(m.id)).slice(0, 4);
 
-    if (availableModels && availableModels.length > 0) {
-      const filtered = filterFour(availableModels);
-      setModelList(filtered.length > 0 ? filtered : GEMINI_MODEL_OPTIONS);
+    if (geminiModels && geminiModels.length > 0) {
+      const filtered = filterGeminiFour(geminiModels);
+      setGeminiModelList(filtered.length > 0 ? filtered : GEMINI_MODEL_OPTIONS);
     } else {
-      setModelList(GEMINI_MODEL_OPTIONS);
+      setGeminiModelList(GEMINI_MODEL_OPTIONS);
+    }
+
+    if (claudeModels && claudeModels.length > 0) {
+      const filtered = filterClaudeFour(claudeModels);
+      setClaudeModelList(filtered.length > 0 ? filtered : CLAUDE_MODEL_OPTIONS);
+    } else {
+      setClaudeModelList(CLAUDE_MODEL_OPTIONS);
     }
 
     if (mode === "append" && existingDataset) {
@@ -213,31 +265,60 @@ export function SubjectBuilderDialog({
 
     // Defer live model refresh until after dialog open morph finishes cleanly
     const timer = window.setTimeout(() => {
-      if (!active || !initialKey.trim()) return;
-      listAvailableGeminiModels(initialKey)
-        .then((liveModels) => {
-          const trimmedModels = filterFour(liveModels);
-          if (!active || trimmedModels.length === 0) return;
-          setModelList(trimmedModels);
-          onAvailableModelsChange?.(trimmedModels);
-          localStorage.setItem(
-            STORAGE_KEYS.GEMINI_MODELS_CACHE,
-            JSON.stringify(trimmedModels)
-          );
-          localStorage.setItem(
-            STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
-            String(Date.now())
-          );
-          if (!trimmedModels.some((m) => m.id === validInitialModel)) {
-            const preferred =
-              trimmedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
-              trimmedModels[0].id;
-            setModel(preferred);
-            onPreferredModelChange(preferred);
-            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
-          }
-        })
-        .catch(() => {});
+      if (!active) return;
+      if (geminiKey.trim()) {
+        listAvailableGeminiModels(geminiKey)
+          .then((liveModels) => {
+            const trimmedModels = filterGeminiFour(liveModels);
+            if (!active || trimmedModels.length === 0) return;
+            setGeminiModelList(trimmedModels);
+            onGeminiModelsChange?.(trimmedModels);
+            localStorage.setItem(
+              STORAGE_KEYS.GEMINI_MODELS_CACHE,
+              JSON.stringify(trimmedModels)
+            );
+            localStorage.setItem(
+              STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
+              String(Date.now())
+            );
+            if (!trimmedModels.some((m) => m.id === validGeminiModel)) {
+              const preferred =
+                trimmedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
+                trimmedModels[0].id;
+              setGeminiModelChoice(preferred);
+              onGeminiModelChange(preferred);
+              localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
+            }
+          })
+          .catch(() => {});
+      }
+
+      if (claudeKey.trim()) {
+        listAvailableClaudeModels(claudeKey)
+          .then((liveModels) => {
+            const trimmedModels = filterClaudeFour(liveModels);
+            if (!active || trimmedModels.length === 0) return;
+            setClaudeModelList(trimmedModels);
+            onClaudeModelsChange?.(trimmedModels);
+            localStorage.setItem(
+              STORAGE_KEYS.CLAUDE_MODELS_CACHE,
+              JSON.stringify(trimmedModels)
+            );
+            localStorage.setItem(
+              STORAGE_KEYS.CLAUDE_MODELS_FETCHED_AT,
+              String(Date.now())
+            );
+            if (!trimmedModels.some((m) => m.id === validClaudeModel)) {
+              const preferred =
+                trimmedModels.find((m) => m.id === DEFAULT_CLAUDE_MODEL)?.id ||
+                trimmedModels[0].id;
+              setClaudeModelChoice(preferred);
+              onClaudeModelChange(preferred);
+              localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, preferred);
+            }
+          })
+          .catch(() => {});
+      }
     }, 240);
 
     return () => {
@@ -248,12 +329,17 @@ export function SubjectBuilderDialog({
     open,
     mode,
     existingDataset,
-    apiKey,
-    preferredModel,
+    geminiKey,
+    claudeKey,
+    geminiModel,
+    claudeModel,
     intelligence,
-    availableModels,
-    onAvailableModelsChange,
-    onPreferredModelChange,
+    geminiModels,
+    claudeModels,
+    onGeminiModelsChange,
+    onClaudeModelsChange,
+    onGeminiModelChange,
+    onClaudeModelChange,
   ]);
 
   const handleFilesSelected = async (batchId: string, fileList: FileList | null) => {
@@ -307,18 +393,28 @@ export function SubjectBuilderDialog({
   };
 
   const handleStartGeneration = async () => {
-    const keyToUse = draftKey.trim() || apiKey.trim();
+    const keyToUse = draftKey.trim() || activeSavedKey.trim();
     if (!keyToUse) {
-      toast.error("Paste your Gemini API key first.");
+      toast.error(`Paste your ${isClaude ? "Claude" : "Gemini"} API key first.`);
       return;
     }
-    if (keyToUse !== apiKey) {
-      onApiKeyChange(keyToUse);
-      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, keyToUse);
+    if (keyToUse !== activeSavedKey) {
+      if (isClaude) {
+        onClaudeKeyChange(keyToUse);
+        localStorage.setItem(STORAGE_KEYS.CLAUDE_KEY, keyToUse);
+      } else {
+        onGeminiKeyChange(keyToUse);
+        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, keyToUse);
+      }
     }
-    if (model !== preferredModel) {
-      onPreferredModelChange(model);
-      localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, model);
+    if (model !== activePreferredModel) {
+      if (isClaude) {
+        onClaudeModelChange(model);
+        localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, model);
+      } else {
+        onGeminiModelChange(model);
+        localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, model);
+      }
     }
     if (level !== intelligence) {
       onIntelligenceChange(level);
@@ -343,11 +439,13 @@ export function SubjectBuilderDialog({
       let result: SubjectDataset;
 
       if (mode === "append" && existingDataset) {
-        result = await appendPaperToSubjectWithGemini({
+        result = await appendPaperToSubject({
+          provider,
           apiKey: keyToUse,
           existing: existingDataset,
           batch: nonEmptyBatches[0],
           model,
+          intelligence: level,
           generateSolutions: generationMode === "full",
           onProgress: setProgress,
           signal: controller.signal,
@@ -355,6 +453,7 @@ export function SubjectBuilderDialog({
       } else {
         const { code, shortName } = parseCodeAndShortTag(codeTagInput, subjectName);
         const config: SubjectGenerationConfig = {
+          provider,
           enableScreenshots,
           enableFormulas,
           markingScheme,
@@ -364,7 +463,8 @@ export function SubjectBuilderDialog({
           model,
         };
 
-        result = await generateCustomSubjectWithGemini({
+        result = await generateCustomSubject({
+          provider,
           apiKey: keyToUse,
           subjectName: subjectName.trim() || "Custom Subject",
           shortName,
@@ -388,7 +488,7 @@ export function SubjectBuilderDialog({
       onSubjectReady(result);
       onOpenChange(false);
     } catch (err) {
-      const msg = formatGeminiError(err);
+      const msg = formatAiError(provider, err);
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -482,34 +582,77 @@ export function SubjectBuilderDialog({
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {step === 1 && mode === "create" && (
             <>
-              {/* Group 1: Top Inputs (API Key + Subject Name + Code aligned flush) */}
+              {/* Group 1: AI Provider + Key (when unset) + Subject Name + Code */}
               <div className="space-y-4">
-                {!apiKey && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-foreground">
+                    AI Provider
+                  </span>
+                  <div className="track-3d-recessed inline-flex items-center gap-0.5 rounded-xl bg-secondary/80 dark:bg-secondary/60 p-0.5">
+                    {(
+                      [
+                        { id: "gemini" as const, label: "Google Gemini", hasKey: Boolean(geminiKey.trim()) },
+                        { id: "claude" as const, label: "Anthropic Claude", hasKey: Boolean(claudeKey.trim()) },
+                      ]
+                    ).map((item) => {
+                      const active = provider === item.id;
+                      return (
+                        <Button
+                          key={item.id}
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onProviderChange(item.id)}
+                          className={cn(
+                            "h-7 px-3 rounded-lg font-heading text-xs gap-1.5 transition-all",
+                            active
+                              ? "bg-card text-foreground font-semibold shadow-2xs"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <span>{item.label}</span>
+                          {item.hasKey && (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue-solid)]"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {!activeSavedKey && (
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <label
-                        htmlFor="builder-gemini-key"
+                        htmlFor="builder-provider-key"
                         className="text-xs font-semibold text-foreground flex items-center gap-1.5"
                       >
                         <Lock01Icon className="h-3.5 w-3.5 text-[var(--accent-blue-fg)]" />
-                        <span>Gemini API Key</span>
+                        <span>{isClaude ? "Claude API Key" : "Gemini API Key"}</span>
                       </label>
                       <a
-                        href="https://aistudio.google.com/apikey"
+                        href={
+                          isClaude
+                            ? "https://console.anthropic.com/settings/keys"
+                            : "https://aistudio.google.com/apikey"
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-medium text-[var(--accent-blue-fg)] underline underline-offset-2"
                       >
-                        Get free key
+                        {isClaude ? "Get Claude key" : "Get free key"}
                       </a>
                     </div>
                     <div className="relative">
                       <Input
-                        id="builder-gemini-key"
+                        id="builder-provider-key"
                         type={showKey ? "text" : "password"}
                         value={draftKey}
                         onChange={(e) => setDraftKey(e.target.value)}
-                        placeholder="AIzaSy..."
+                        placeholder={isClaude ? "sk-ant-api03-..." : "AIzaSy..."}
                         className="h-10 pr-10 rounded-xl bg-secondary border border-border/70 text-sm text-foreground placeholder:text-foreground/45 focus-visible:bg-secondary"
                       />
                       <Button
@@ -758,20 +901,20 @@ export function SubjectBuilderDialog({
 
           {step === 2 && (
             <div className="space-y-4">
-              {mode === "append" && !apiKey && (
+              {mode === "append" && !activeSavedKey && (
                 <div className="rounded-2xl bg-[var(--accent-blue-bg)]/45 p-3.5 space-y-1.5">
                   <label
-                    htmlFor="append-gemini-key"
+                    htmlFor="append-provider-key"
                     className="text-xs font-semibold text-foreground block"
                   >
-                    Gemini API Key
+                    {isClaude ? "Claude API Key" : "Gemini API Key"}
                   </label>
                   <Input
-                    id="append-gemini-key"
+                    id="append-provider-key"
                     type="password"
                     value={draftKey}
                     onChange={(e) => setDraftKey(e.target.value)}
-                    placeholder="AIzaSy..."
+                    placeholder={isClaude ? "sk-ant-api03-..." : "AIzaSy..."}
                     className="h-10 rounded-xl bg-secondary border border-border/70 text-sm text-foreground placeholder:text-foreground/45"
                   />
                 </div>
@@ -948,7 +1091,7 @@ export function SubjectBuilderDialog({
                   <span className="capitalize">
                     {errorMsg
                       ? "Paused"
-                      : progress?.stage || "Starting Gemini..."}
+                      : progress?.stage || `Starting ${isClaude ? "Claude" : "Gemini"}...`}
                   </span>
                   {!errorMsg && <span>{progressPct}%</span>}
                 </div>

@@ -1,3 +1,4 @@
+import { isSecretStorageKey } from "@/lib/constants";
 import { SubjectDataset } from "@/types";
 import {
   getAllSubjectsFromIdb,
@@ -46,7 +47,7 @@ export async function exportFullWorkspaceBackup(): Promise<void> {
   if (typeof window !== "undefined") {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (!key || key.includes("gemini_key")) continue;
+      if (!key || isSecretStorageKey(key)) continue;
       const raw = window.localStorage.getItem(key);
       if (raw === null) continue;
       try {
@@ -114,7 +115,7 @@ export async function importBackupFile(file: File): Promise<{
     }
     if (workspace.localStorage && typeof window !== "undefined") {
       for (const [k, v] of Object.entries(workspace.localStorage)) {
-        if (k.includes("gemini_key")) continue;
+        if (isSecretStorageKey(k)) continue;
         window.localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
       }
     }

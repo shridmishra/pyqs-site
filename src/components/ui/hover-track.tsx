@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { LayoutGroup, motion } from "framer-motion";
-import { hoverSpringTransition } from "@/lib/motion";
 
 export interface HoverTrackRenderApi {
   hoveredId: string | null;
   hoverProps: (id: string) => {
     onMouseEnter: () => void;
-    onFocus: () => void;
+    onMouseLeave: () => void;
   };
   renderHoverPill: (id: string, className: string) => React.ReactNode;
 }
@@ -22,12 +20,11 @@ interface HoverTrackProps {
 }
 
 /**
- * Render-prop hover track wrapped in Framer Motion's LayoutGroup so every item
- * reconciles synchronously in a single commit and the muted pill physically
- * slides between hovered siblings instead of flipping/fading in place.
+ * Render-prop hover container that renders a subtle local background highlight
+ * strictly on the currently hovered item without sliding or following across siblings.
  */
 export function HoverTrack({
-  trackId,
+  trackId: _trackId,
   className,
   as = "div",
   "aria-label": ariaLabel,
@@ -38,29 +35,21 @@ export function HoverTrack({
 
   const hoverProps = (id: string) => ({
     onMouseEnter: () => setHoveredId(id),
-    onFocus: () => setHoveredId(id),
+    onMouseLeave: () => setHoveredId((prev) => (prev === id ? null : prev)),
   });
 
   const renderHoverPill = (id: string, pillClassName: string) => {
     if (hoveredId !== id) return null;
-    return (
-      <motion.div
-        layoutId={trackId}
-        className={pillClassName}
-        transition={hoverSpringTransition}
-      />
-    );
+    return <div className={pillClassName} aria-hidden="true" />;
   };
 
   return (
-    <LayoutGroup id={trackId}>
-      <Tag
-        className={className}
-        aria-label={ariaLabel}
-        onMouseLeave={() => setHoveredId(null)}
-      >
-        {children({ hoveredId, hoverProps, renderHoverPill })}
-      </Tag>
-    </LayoutGroup>
+    <Tag
+      className={className}
+      aria-label={ariaLabel}
+      onMouseLeave={() => setHoveredId(null)}
+    >
+      {children({ hoveredId, hoverProps, renderHoverPill })}
+    </Tag>
   );
 }

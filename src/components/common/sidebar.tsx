@@ -31,7 +31,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { SubjectOption } from "@/types";
+import { AiProvider, SubjectOption } from "@/types";
 import { cn } from "@/lib/utils";
 import {
   filterSpringTransition,
@@ -47,6 +47,7 @@ interface SidebarProps {
   subjects: SubjectOption[];
   enableFormulas?: boolean;
   hasApiKey?: boolean;
+  provider?: AiProvider;
   notesCount?: number;
   isCustomSubject?: boolean;
   onOpenCreateSubject: (morphId?: string) => void;
@@ -95,7 +96,7 @@ function SidebarNavItem({
       className={cn(
         "relative flex h-9 w-full items-center justify-start rounded-xl px-3.5 font-heading text-xs sm:text-[13px] transition-colors select-none",
         isActive
-          ? "text-foreground font-semibold"
+          ? "text-[var(--accent-blue-fg)] dark:text-foreground font-semibold"
           : "text-muted-foreground hover:text-foreground"
       )}
       aria-label={item.label}
@@ -105,7 +106,7 @@ function SidebarNavItem({
           layoutId={
             isMobileDrawer ? "mobile-sidebar-active-nav" : "sidebar-active-nav"
           }
-          className="pill-3d-active pointer-events-none absolute inset-0 z-[1] rounded-xl bg-card"
+          className="pointer-events-none absolute inset-0 z-[1] rounded-xl bg-[var(--accent-blue-bg)] dark:bg-secondary/90"
           transition={filterSpringTransition}
         />
       )}
@@ -303,6 +304,7 @@ export const Sidebar = React.memo(function Sidebar({
   subjects,
   enableFormulas = true,
   hasApiKey = false,
+  provider = "gemini",
   notesCount = 0,
   isCustomSubject = false,
   onOpenCreateSubject,
@@ -668,25 +670,17 @@ export const Sidebar = React.memo(function Sidebar({
                     />
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="unstyled"
                       size="icon"
                       onClick={() =>
                         onOpenStorageSettings(
                           isMobileDrawer ? undefined : "morph-settings-sidebar"
                         )
                       }
-                      className="relative z-10 flex h-9 w-9 rounded-xl text-foreground"
+                      className="surface-card-interactive relative z-10 flex h-9 w-9 items-center justify-center rounded-xl text-foreground cursor-pointer"
                       aria-label="Key & Storage Settings"
                     >
                       <LockIcon className="h-4 w-4 text-[var(--accent-blue-fg)]" aria-hidden="true" />
-                      <span
-                        className={cn(
-                          "absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full",
-                          hasApiKey
-                            ? "bg-[var(--accent-blue-solid)]"
-                            : "bg-muted-foreground/50"
-                        )}
-                      />
                     </Button>
                   </div>
                 </TooltipTrigger>
@@ -727,14 +721,14 @@ export const Sidebar = React.memo(function Sidebar({
                 />
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="unstyled"
                   onClick={() => {
                     closeDrawerIfMobile();
                     onOpenStorageSettings(
                       isMobileDrawer ? undefined : "morph-settings-sidebar"
                     );
                   }}
-                  className="relative z-10 flex h-auto w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-foreground"
+                  className="surface-card-interactive relative z-10 flex h-auto w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-foreground cursor-pointer"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <LockIcon
@@ -746,18 +740,12 @@ export const Sidebar = React.memo(function Sidebar({
                         {hasApiKey ? "Key & Storage" : "Quick Setup"}
                       </span>
                       <span className="block text-[10px] font-normal text-muted-foreground truncate">
-                        {hasApiKey ? "Gemini Connected" : "Local Sync • Add Key"}
+                        {hasApiKey
+                          ? `${provider === "claude" ? "Claude" : "Gemini"} Connected`
+                          : "Local Sync • Add Key"}
                       </span>
                     </span>
                   </span>
-                  <span
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full shrink-0",
-                      hasApiKey
-                        ? "bg-[var(--accent-blue-solid)]"
-                        : "bg-muted-foreground/45"
-                    )}
-                  />
                 </Button>
               </div>
 

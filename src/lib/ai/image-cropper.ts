@@ -19,7 +19,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Downscales large photos (e.g. > 2000px) cleanly so multimodal Gemini calls & IndexedDB stay fast.
+ * Downscales large photos (e.g. > 2000px) cleanly so multimodal AI calls & IndexedDB stay fast.
  */
 export async function fileToPyqAttachment(file: File): Promise<PyqFileAttachment> {
   const dataUrl = await readFileAsDataUrl(file);

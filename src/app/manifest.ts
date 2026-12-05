@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "pyqs.site — Exam Intelligence & AI Study Builder",
     short_name: "pyqs.site",
     description:
-      "Local-first PYQ intelligence, repeat frequency analysis, formulas, and BYOK Gemini subject generation.",
+      "Local-first PYQ intelligence, repeat frequency analysis, formulas, and BYOK Gemini or Claude subject generation.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fbfaf8",
-    theme_color: "#fbfaf8",
+    background_color: "#f6f7fa",
+    theme_color: "#f6f7fa",
     icons: [
       {
         src: "/favicon.svg",

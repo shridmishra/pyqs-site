@@ -34,8 +34,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { GEMINI_MODEL_OPTIONS, GeminiModelOption } from "@/lib/constants";
-import { IntelligenceLevel, SubjectOption } from "@/types";
+import {
+  CLAUDE_MODEL_OPTIONS,
+  GEMINI_MODEL_OPTIONS,
+  ModelOption,
+} from "@/lib/constants";
+import { AiProvider, IntelligenceLevel, SubjectOption } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface HeaderProps {
@@ -49,10 +53,11 @@ interface HeaderProps {
   enableFormulas?: boolean;
   notesCount?: number;
   hasApiKey?: boolean;
+  provider?: AiProvider;
   apiKey?: string;
   preferredModel?: string;
   intelligence?: IntelligenceLevel;
-  availableModels?: GeminiModelOption[];
+  availableModels?: ModelOption[];
   onOpenCreateSubject?: () => void;
   onOpenStorageSettings?: () => void;
   onOpenCommandPalette?: () => void;
@@ -78,6 +83,7 @@ export const Header = React.memo(function Header({
   enableFormulas = true,
   notesCount = 0,
   hasApiKey = false,
+  provider = "gemini",
   apiKey = "",
   preferredModel = "gemini-4-hydrogen",
   intelligence = "low",
@@ -185,9 +191,12 @@ export const Header = React.memo(function Header({
   ];
   const currentView = viewOptions.find((v) => v.id === activeTab) || viewOptions[0];
   const maskedKey = maskApiKey(apiKey);
+  const isClaude = provider === "claude";
   const modelCatalog =
     availableModels && availableModels.length > 0
       ? availableModels
+      : isClaude
+      ? CLAUDE_MODEL_OPTIONS
       : GEMINI_MODEL_OPTIONS;
   const activeModelLabel =
     modelCatalog.find((m) => m.id === preferredModel)?.label || preferredModel;
@@ -269,11 +278,11 @@ export const Header = React.memo(function Header({
                 morphId="morph-subject-menu"
                 align="left"
                 triggerRadius={8}
-                menuRadius={16}
+                menuRadius={20}
                 triggerTitle={displayName}
                 triggerAriaLabel="Switch subject"
-                triggerClassName="btn-surface-3d group flex h-8 min-w-0 items-center gap-1.5 px-2.5 py-0 text-left tracking-tight text-foreground bg-secondary hover:bg-secondary/80 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-                menuClassName="w-[calc(100vw-2rem)] sm:w-[350px] max-w-[350px] p-2 border border-border/40"
+                triggerClassName="group flex h-8 min-w-0 items-center gap-1.5 px-2.5 py-0 text-left tracking-tight text-foreground bg-secondary/70 hover:bg-secondary rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer transition-colors"
+                menuClassName="w-[calc(100vw-2rem)] sm:w-[350px] max-w-[350px] p-2.5"
                 trigger={
                   <>
                     <span className="font-heading text-xs sm:text-[13px] font-medium tracking-tight truncate max-w-[130px] sm:max-w-[175px]">
@@ -289,13 +298,13 @@ export const Header = React.memo(function Header({
                   </>
                 }
               >
-                <div className="flex items-center justify-between px-2.5 py-1.5 pb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
+                <div className="flex items-center justify-between px-2.5 py-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">
                   <span>Subjects</span>
-                  <span className="text-[10px] font-normal lowercase tracking-normal text-muted-foreground/70">
+                  <span className="text-[10.5px] font-normal lowercase tracking-normal text-muted-foreground/75">
                     {availableSubjects.length} loaded
                   </span>
                 </div>
-                <div className="h-px bg-border/40 mb-1.5" />
+                <div className="h-px bg-border/25 mb-2" />
 
                 <HoverTrack
                   trackId="header-subject-menu-hover"
@@ -312,7 +321,7 @@ export const Header = React.memo(function Header({
                             className={cn(
                               "relative flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 cursor-pointer transition-colors outline-none select-none",
                               isSelected
-                                ? "bg-secondary dark:bg-filter-active font-medium text-foreground shadow-2xs"
+                                ? "bg-secondary/80 dark:bg-white/[0.07] font-medium text-foreground"
                                 : "text-foreground/90 hover:text-foreground"
                             )}
                             onClick={() => {
@@ -342,17 +351,17 @@ export const Header = React.memo(function Header({
                                   {sub.code}
                                 </span>
                                 {sub.is_template && (
-                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-background/85 dark:bg-white/[0.08] text-foreground/75">
                                     Template
                                   </span>
                                 )}
                                 {sub.is_custom && (
-                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--accent-blue-bg)] text-[var(--accent-blue-fg)]">
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--pastel-sage-bg)] text-[var(--pastel-sage-foreground)]">
                                     Custom
                                   </span>
                                 )}
                                 {sub.question_count ? (
-                                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted/80 dark:bg-card text-foreground/80">
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-background/85 dark:bg-white/[0.08] text-foreground/75 tabular-nums">
                                     {sub.question_count} Qs
                                   </span>
                                 ) : null}
@@ -378,8 +387,8 @@ export const Header = React.memo(function Header({
                                 </Button>
                               )}
                               {isSelected && (
-                                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary dark:bg-foreground/15 dark:text-foreground">
-                                  <CheckIcon className="h-4 w-4" aria-hidden="true" />
+                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-blue-bg)] text-[var(--accent-blue-fg)]">
+                                  <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" />
                                 </div>
                               )}
                             </div>
@@ -392,7 +401,7 @@ export const Header = React.memo(function Header({
 
                 {onOpenCreateSubject && (
                   <>
-                    <div className="h-px bg-border/40 my-1.5" />
+                    <div className="h-px bg-border/25 my-2" />
                     <Button
                       type="button"
                       variant="blue"
@@ -400,10 +409,10 @@ export const Header = React.memo(function Header({
                         setDropdownOpen(false);
                         onOpenCreateSubject();
                       }}
-                      className="flex h-auto w-full items-center justify-start gap-2 rounded-xl px-3 py-2.5 cursor-pointer text-white font-medium text-xs"
+                      className="flex h-auto w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 cursor-pointer text-white font-semibold text-xs"
                     >
                       <PlusIcon className="h-4 w-4" aria-hidden="true" />
-                      <span>New Subject with Gemini AI</span>
+                      <span>New Subject with AI</span>
                     </Button>
                   </>
                 )}
@@ -502,11 +511,11 @@ export const Header = React.memo(function Header({
                 />
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="unstyled"
                   size="sm"
                   onClick={onOpenCommandPalette}
                   className={cn(
-                    "relative z-10 h-8 rounded-full text-xs text-muted-foreground hover:text-foreground transition-all",
+                    "relative z-10 h-8 rounded-full bg-secondary/65 hover:bg-secondary text-xs text-muted-foreground hover:text-foreground transition-colors",
                     "px-2.5 justify-center gap-1.5 sm:justify-between sm:px-3",
                     isStarterWithoutSetup
                       ? "sm:w-56 md:w-64 lg:w-72"
@@ -537,11 +546,11 @@ export const Header = React.memo(function Header({
               morphId="morph-profile-menu"
               align="right"
               triggerRadius={18}
-              menuRadius={16}
-              triggerTitle="Workspace, Gemini Key & Settings"
+              menuRadius={20}
+              triggerTitle="Workspace, AI Keys & Settings"
               triggerAriaLabel="Open workspace menu"
               triggerClassName="user-avatar-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full p-0 text-foreground transition-all duration-200 hover:bg-secondary/80 hover:scale-105 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer select-none"
-              menuClassName="w-[calc(100vw-2rem)] sm:w-[296px] max-w-[296px] p-3 border border-solid border-border/60 space-y-2.5"
+              menuClassName="w-[calc(100vw-2rem)] sm:w-[296px] max-w-[296px] p-3 space-y-2.5"
               trigger={<UserIcon className="h-4 w-4" aria-hidden="true" />}
             >
               {/* Header Row */}
@@ -564,12 +573,12 @@ export const Header = React.memo(function Header({
                 )}
               </div>
 
-              {/* Gemini API Key Card */}
-              <div className="rounded-xl bg-secondary/50 border border-solid border-border/50 p-3 space-y-2.5">
+              {/* Active AI API Key Card */}
+              <div className="rounded-xl bg-secondary/55 dark:bg-white/[0.05] p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
                     <LockIcon className="h-4 w-4 text-[var(--accent-blue-fg)]" aria-hidden="true" />
-                    <span>Gemini API Key</span>
+                    <span>{isClaude ? "Claude API Key" : "Gemini API Key"}</span>
                   </span>
                   <span
                     className={cn(

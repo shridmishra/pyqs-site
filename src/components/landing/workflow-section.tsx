@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 import {
   ArrowRight01Icon,
   Folder01Icon,
@@ -15,8 +16,10 @@ import {
   InlineRepeatsIllustration,
 } from "./illustrations";
 
+const WORKFLOW_STAGGER = [0, 0.055, 0.1, 0.135] as const;
+
 const CARD_BASE_CLASS =
-  "group relative overflow-hidden rounded-[22px] p-6 pb-7 flex flex-col justify-between gap-7 cursor-pointer transition-[transform,background-color,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-card active:scale-[0.985]";
+  "group relative w-full overflow-hidden rounded-[24px] bg-[var(--landing-surface-inner)] p-6 pb-7 flex flex-col justify-between gap-7 cursor-pointer transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1 active:scale-[0.985]";
 
 export function WorkflowSection() {
   const reducedMotion = useReducedMotion() ?? false;
@@ -25,29 +28,51 @@ export function WorkflowSection() {
     <section
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="relative py-20 sm:py-24 bg-[var(--landing-canvas)]"
+      className="relative py-16 sm:py-24 bg-[var(--landing-canvas)]"
     >
       <div className="mx-auto max-w-[1140px] px-4 sm:px-8">
-        <motion.h2
-          id="workflow-heading"
+        <motion.div
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: reducedMotion ? 0.14 : 0.45, ease: LANDING_EASE_OUT }}
-          className="max-w-[660px] font-heading text-[30px] leading-[1.12] sm:text-[42px] sm:leading-[1.08] font-bold tracking-[-0.03em] lowercase text-foreground"
+          className="mx-auto max-w-[560px] text-center"
         >
-          go from messy pdfs to a clean study guide in minutes.
-        </motion.h2>
+          <Badge variant="peach" className="rounded-full px-3 py-1 text-[11px] font-medium lowercase">
+            how it works
+          </Badge>
+          <h2
+            id="workflow-heading"
+            className="mt-3.5 font-heading text-[30px] leading-[1.1] sm:text-[40px] sm:leading-[1.06] font-bold tracking-[-0.03em] lowercase text-foreground"
+          >
+            go from messy pdfs
+            <br />
+            to a clean study guide.
+          </h2>
+          <p className="mt-3 text-[14.5px] leading-[22px] sm:text-[15px] sm:leading-[24px] lowercase text-muted-foreground text-pretty">
+            four quick steps from raw past papers to offline revision.
+          </p>
+        </motion.div>
 
         {/* 4 Interactive Clickable Step Cards with Colored Numbers & Minimal Inset Glow */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Step 1 */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.36,
+              delay: reducedMotion ? 0 : WORKFLOW_STAGGER[0],
+              ease: LANDING_EASE_OUT,
+            }}
+            className="flex"
+          >
           <Link
             href="/workspace"
             className={CARD_BASE_CLASS}
             style={{
-              backgroundColor: "var(--landing-surface-soft)",
-              boxShadow: "inset 0 -3px 0 0 var(--workflow-rim-sky)",
+              boxShadow: "var(--landing-card-shadow), inset 0 -3px 0 0 var(--workflow-rim-sky)",
             }}
           >
             <div>
@@ -68,10 +93,10 @@ export function WorkflowSection() {
                   <ArrowRight01Icon className="h-4 w-4" />
                 </span>
               </div>
-              <h3 className="mt-4 font-heading text-[15.5px] font-semibold lowercase text-foreground">
-                open it—zero login
+              <h3 className="mt-4 font-heading text-[16px] font-semibold lowercase text-foreground">
+                open it, zero login
               </h3>
-              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground">
+              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground text-pretty">
                 free forever. no account, no card, no subscription wall to get started.
               </p>
             </div>
@@ -89,15 +114,26 @@ export function WorkflowSection() {
               style={{ background: "var(--workflow-glow-sky)" }}
             />
           </Link>
+          </motion.div>
 
           {/* Step 2 */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.36,
+              delay: reducedMotion ? 0 : WORKFLOW_STAGGER[1],
+              ease: LANDING_EASE_OUT,
+            }}
+            className="flex"
+          >
           <Link
             href="/workspace?action=settings"
             prefetch={false}
             className={CARD_BASE_CLASS}
             style={{
-              backgroundColor: "var(--landing-surface-soft)",
-              boxShadow: "inset 0 -3px 0 0 var(--workflow-rim-peach)",
+              boxShadow: "var(--landing-card-shadow), inset 0 -3px 0 0 var(--workflow-rim-peach)",
             }}
           >
             <div>
@@ -118,21 +154,21 @@ export function WorkflowSection() {
                   <ArrowRight01Icon className="h-4 w-4" />
                 </span>
               </div>
-              <h3 className="mt-4 font-heading text-[15.5px] font-semibold lowercase text-foreground">
-                paste your gemini key
+              <h3 className="mt-4 font-heading text-[16px] font-semibold lowercase text-foreground">
+                paste your ai key
               </h3>
-              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground">
-                calls run straight from your browser to google ai studio. zero backend.
+              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground text-pretty">
+                bring your gemini or claude key. calls run straight from your browser—zero backend.
               </p>
             </div>
 
             <div
-              className="relative z-10 flex items-center justify-between gap-2 rounded-xl px-3 py-2 shadow-sm"
-              style={{ backgroundColor: "var(--landing-surface-inner)" }}
+              className="relative z-10 flex items-center justify-between gap-2 rounded-xl px-3 py-2"
+              style={{ backgroundColor: "var(--landing-surface-soft)" }}
             >
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground truncate">
                 <Lock01Icon className="h-3.5 w-3.5 shrink-0 text-[var(--pastel-peach-foreground)]" aria-hidden="true" />
-                <span>AIza••••k9f2</span>
+                <span>AIza / sk-ant••</span>
               </span>
               <span
                 className="shrink-0 rounded-md px-1.5 py-0.5 font-heading text-[10px] font-semibold lowercase"
@@ -151,15 +187,26 @@ export function WorkflowSection() {
               style={{ background: "var(--workflow-glow-peach)" }}
             />
           </Link>
+          </motion.div>
 
           {/* Step 3 */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.36,
+              delay: reducedMotion ? 0 : WORKFLOW_STAGGER[2],
+              ease: LANDING_EASE_OUT,
+            }}
+            className="flex"
+          >
           <Link
             href="/workspace?action=build"
             prefetch={false}
             className={CARD_BASE_CLASS}
             style={{
-              backgroundColor: "var(--landing-surface-soft)",
-              boxShadow: "inset 0 -3px 0 0 var(--workflow-rim-lavender)",
+              boxShadow: "var(--landing-card-shadow), inset 0 -3px 0 0 var(--workflow-rim-lavender)",
             }}
           >
             <div>
@@ -180,10 +227,10 @@ export function WorkflowSection() {
                   <ArrowRight01Icon className="h-4 w-4" />
                 </span>
               </div>
-              <h3 className="mt-4 font-heading text-[15.5px] font-semibold lowercase text-foreground">
+              <h3 className="mt-4 font-heading text-[16px] font-semibold lowercase text-foreground">
                 drop papers &amp; set rules
               </h3>
-              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground">
+              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground text-pretty">
                 upload pdfs, screenshots, or text. toggle diagram crop and formula playbooks.
               </p>
             </div>
@@ -211,15 +258,26 @@ export function WorkflowSection() {
               style={{ background: "var(--workflow-glow-lavender)" }}
             />
           </Link>
+          </motion.div>
 
           {/* Step 4 */}
+          <motion.div
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.36,
+              delay: reducedMotion ? 0 : WORKFLOW_STAGGER[3],
+              ease: LANDING_EASE_OUT,
+            }}
+            className="flex"
+          >
           <Link
             href="/workspace?action=settings"
             prefetch={false}
             className={CARD_BASE_CLASS}
             style={{
-              backgroundColor: "var(--landing-surface-soft)",
-              boxShadow: "inset 0 -3px 0 0 var(--workflow-rim-sage)",
+              boxShadow: "var(--landing-card-shadow), inset 0 -3px 0 0 var(--workflow-rim-sage)",
             }}
           >
             <div>
@@ -240,10 +298,10 @@ export function WorkflowSection() {
                   <ArrowRight01Icon className="h-4 w-4" />
                 </span>
               </div>
-              <h3 className="mt-4 font-heading text-[15.5px] font-semibold lowercase text-foreground">
+              <h3 className="mt-4 font-heading text-[16px] font-semibold lowercase text-foreground">
                 save &amp; study offline
               </h3>
-              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground">
+              <p className="mt-1.5 text-[13px] leading-[19px] lowercase text-muted-foreground text-pretty">
                 groups repeated questions, formats clean math steps, and saves backups right to your drive.
               </p>
             </div>
@@ -270,6 +328,7 @@ export function WorkflowSection() {
               style={{ background: "var(--workflow-glow-sage)" }}
             />
           </Link>
+          </motion.div>
         </div>
       </div>
     </section>

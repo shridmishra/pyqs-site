@@ -143,7 +143,7 @@ export function CommandPalette({
         id: "action-create-subject",
         group: "Actions",
         title: "Create New Subject",
-        keywords: "custom pyq checklist gemini ai new",
+        keywords: "custom pyq checklist gemini claude anthropic ai new",
         isAccent: true,
         icon: <Add01Icon className="h-4 w-4 text-[var(--accent-blue-fg)]" />,
         onSelect: closeAndRun(onOpenCreateSubject),
@@ -152,7 +152,7 @@ export function CommandPalette({
         id: "action-storage-settings",
         group: "Actions",
         title: "Key & Storage Settings",
-        keywords: "gemini api key model local sync storage",
+        keywords: "gemini claude anthropic api key model local sync storage",
         icon: <Sliders01Icon className="h-4 w-4" />,
         onSelect: closeAndRun(onOpenStorageSettings),
       },
@@ -484,11 +484,7 @@ export function CommandPalette({
                           )}
                         >
                           {isSelected && (
-                            <motion.div
-                              layoutId="cmd-palette-active-pill"
-                              className="pill-3d-active pointer-events-none absolute inset-0 z-0 rounded-xl bg-secondary dark:bg-filter-active"
-                              transition={hoverSpringTransition}
-                            />
+                            <div className="pill-3d-active pointer-events-none absolute inset-0 z-0 rounded-xl bg-secondary dark:bg-filter-active" />
                           )}
                           <div className="relative z-10 flex items-center gap-2.5 min-w-0 flex-1">
                             <span

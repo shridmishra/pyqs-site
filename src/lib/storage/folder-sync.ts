@@ -1,3 +1,4 @@
+import { isSecretStorageKey } from "@/lib/constants";
 import { SubjectDataset } from "@/types";
 import {
   deleteSettingFromIdb,
@@ -171,7 +172,7 @@ function collectLocalStorageState(): Record<string, unknown> {
   for (let i = 0; i < window.localStorage.length; i++) {
     const key = window.localStorage.key(i);
     if (!key) continue;
-    if (key.includes("gemini_key")) continue; // Never write raw API key to plain sync files
+    if (isSecretStorageKey(key)) continue; // Never write raw API keys to plain sync files
     try {
       const raw = window.localStorage.getItem(key);
       if (raw !== null) snapshot[key] = JSON.parse(raw);

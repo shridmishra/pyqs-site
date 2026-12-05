@@ -4,13 +4,14 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 interface BrandLogoProps {
+  size?: number;
   className?: string;
 }
 
 /**
  * Brand logo mark for pyqs.site using theme accent CSS tokens.
  */
-export function BrandLogo({ className }: BrandLogoProps) {
+export function BrandLogo({ size = 24, className }: BrandLogoProps) {
   const uid = React.useId().replace(/:/g, "");
   const gradId = `brand-grad-${uid}`;
 
@@ -18,6 +19,8 @@ export function BrandLogo({ className }: BrandLogoProps) {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 96 96"
+      width={size}
+      height={size}
       fill="none"
       className={cn("shrink-0 select-none", className)}
       aria-hidden="true"

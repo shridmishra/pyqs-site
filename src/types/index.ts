@@ -109,11 +109,13 @@ export interface SubjectOption {
   is_template?: boolean;
 }
 
+export type AiProvider = "gemini" | "claude";
 export type SolutionStyleOption = "concise" | "detailed" | "code";
 export type GenerationModeOption = "full" | "extract_only";
 export type IntelligenceLevel = "low" | "high";
 
 export interface SubjectGenerationConfig {
+  provider?: AiProvider;
   enableScreenshots: boolean;
   enableFormulas: boolean;
   markingScheme: string;

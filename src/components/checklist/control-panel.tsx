@@ -46,7 +46,7 @@ interface FilterButtonProps {
 }
 
 const pillTrackClassName =
-  "track-3d-recessed no-scrollbar inline-flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-secondary/70 dark:bg-secondary/50 p-0.5 overscroll-x-contain";
+  "track-3d-recessed no-scrollbar inline-flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-secondary/80 dark:bg-secondary/50 p-0.5 overscroll-x-contain";
 
 const FilterButton = React.memo(function FilterButton({
   active,
@@ -167,7 +167,7 @@ export const ControlPanel = React.memo(function ControlPanel({
                 }
               }
             }}
-            className="font-heading h-9 rounded-lg border-0 bg-secondary/40 pl-9 pr-8 text-xs transition-all hover:bg-secondary/60 focus:bg-secondary/80 focus:ring-1 focus:ring-ring"
+            className="font-heading h-9 rounded-lg border-0 bg-secondary/55 pl-9 pr-8 text-xs transition-all hover:bg-secondary/75 focus:bg-card focus:ring-1 focus:ring-ring"
           />
           {filters.search ? (
             <Button
@@ -263,7 +263,7 @@ export const ControlPanel = React.memo(function ControlPanel({
       <div className="my-3.5 h-px bg-border/40" />
 
       {/* Symmetrical 3-Column Grid for All 6 Filter Dimensions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,0.96fr)_minmax(0,1.15fr)] gap-x-4 gap-y-3.5">
         {/* Column 1: Scope & Syllabus */}
         <div className="flex flex-col gap-3">
           {/* Dimension 1: Year */}

@@ -23,6 +23,7 @@ import rawFormulas from "@/data/formulas.json";
 import rawPlaybooks from "@/data/formula_playbooks.json";
 
 import {
+  AiProvider,
   Question,
   TopicCluster,
   MasterFormula,
@@ -33,10 +34,13 @@ import {
   IntelligenceLevel,
 } from "@/types";
 import {
+  CLAUDE_MODEL_OPTIONS,
+  DEFAULT_AI_PROVIDER,
+  DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_INTELLIGENCE_LEVEL,
   GEMINI_MODEL_OPTIONS,
-  GeminiModelOption,
+  ModelOption,
   STORAGE_KEYS,
   migrateLegacyStorageKeys,
 } from "@/lib/constants";
@@ -49,11 +53,17 @@ import {
   syncSingleSubjectToFolder,
 } from "@/lib/storage";
 import {
-  formatGeminiError,
   isExcludedModel,
   listAvailableGeminiModels,
 } from "@/lib/ai/gemini-client";
-import { regenerateSingleQuestionSolution } from "@/lib/ai/subject-generator";
+import {
+  isExcludedClaudeModel,
+  listAvailableClaudeModels,
+} from "@/lib/ai/claude-client";
+import {
+  formatAiError,
+  regenerateSingleQuestionSolution,
+} from "@/lib/ai/subject-generator";
 
 const ChecklistView = dynamic(
   () =>
@@ -146,14 +156,24 @@ export function WorkspaceApp() {
     [TEMPLATE_DATASET.subject.id]: TEMPLATE_DATASET,
   });
 
-  const [apiKey, setApiKey] = useState<string>("");
-  const [preferredModel, setPreferredModel] = useState<string>(DEFAULT_GEMINI_MODEL);
+  const [provider, setProvider] = useState<AiProvider>(DEFAULT_AI_PROVIDER);
+  const [geminiKey, setGeminiKey] = useState<string>("");
+  const [claudeKey, setClaudeKey] = useState<string>("");
+  const [geminiModel, setGeminiModel] = useState<string>(DEFAULT_GEMINI_MODEL);
+  const [claudeModel, setClaudeModel] = useState<string>(DEFAULT_CLAUDE_MODEL);
   const [intelligence, setIntelligence] = useState<IntelligenceLevel>(
     DEFAULT_INTELLIGENCE_LEVEL
   );
-  const [availableModels, setAvailableModels] = useState<GeminiModelOption[]>(
+  const [geminiModels, setGeminiModels] = useState<ModelOption[]>(
     GEMINI_MODEL_OPTIONS
   );
+  const [claudeModels, setClaudeModels] = useState<ModelOption[]>(
+    CLAUDE_MODEL_OPTIONS
+  );
+
+  const apiKey = provider === "claude" ? claudeKey : geminiKey;
+  const preferredModel = provider === "claude" ? claudeModel : geminiModel;
+  const availableModels = provider === "claude" ? claudeModels : geminiModels;
 
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderMode, setBuilderMode] = useState<"create" | "append">("create");
@@ -179,31 +199,67 @@ export function WorkspaceApp() {
         migrateLegacyStorageKeys();
         requestPersistentStorage().catch(() => {});
 
-        const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "";
-        const rawSavedModel =
+        const rawProvider = localStorage.getItem(STORAGE_KEYS.AI_PROVIDER);
+        const savedProvider: AiProvider =
+          rawProvider === "claude" || rawProvider === "gemini"
+            ? rawProvider
+            : DEFAULT_AI_PROVIDER;
+
+        const savedGeminiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "";
+        const savedClaudeKey = localStorage.getItem(STORAGE_KEYS.CLAUDE_KEY) || "";
+
+        const rawGeminiModel =
           localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || DEFAULT_GEMINI_MODEL;
-        const savedModel = isExcludedModel(rawSavedModel)
+        const savedGeminiModel = isExcludedModel(rawGeminiModel)
           ? DEFAULT_GEMINI_MODEL
-          : rawSavedModel;
-        if (savedModel !== rawSavedModel) {
-          localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, savedModel);
+          : rawGeminiModel;
+        if (savedGeminiModel !== rawGeminiModel) {
+          localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, savedGeminiModel);
         }
+
+        const rawClaudeModel =
+          localStorage.getItem(STORAGE_KEYS.CLAUDE_MODEL) || DEFAULT_CLAUDE_MODEL;
+        const savedClaudeModel = isExcludedClaudeModel(rawClaudeModel)
+          ? DEFAULT_CLAUDE_MODEL
+          : rawClaudeModel;
+        if (savedClaudeModel !== rawClaudeModel) {
+          localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, savedClaudeModel);
+        }
+
         const savedIntel = localStorage.getItem(STORAGE_KEYS.GEMINI_INTELLIGENCE);
-        const cachedModelsRaw = localStorage.getItem(STORAGE_KEYS.GEMINI_MODELS_CACHE);
+        const cachedGeminiRaw = localStorage.getItem(STORAGE_KEYS.GEMINI_MODELS_CACHE);
+        const cachedClaudeRaw = localStorage.getItem(STORAGE_KEYS.CLAUDE_MODELS_CACHE);
+
         if (active) {
-          setApiKey(savedKey);
-          setPreferredModel(savedModel);
+          setProvider(savedProvider);
+          setGeminiKey(savedGeminiKey);
+          setClaudeKey(savedClaudeKey);
+          setGeminiModel(savedGeminiModel);
+          setClaudeModel(savedClaudeModel);
           if (savedIntel === "low" || savedIntel === "high") {
             setIntelligence(savedIntel);
           }
-          if (cachedModelsRaw) {
+          if (cachedGeminiRaw) {
             try {
-              const parsed = JSON.parse(cachedModelsRaw) as GeminiModelOption[];
+              const parsed = JSON.parse(cachedGeminiRaw) as ModelOption[];
               const filtered = Array.isArray(parsed)
                 ? parsed.filter((m) => m?.id && !isExcludedModel(m.id))
                 : [];
               if (filtered.length > 0) {
-                setAvailableModels(filtered);
+                setGeminiModels(filtered);
+              }
+            } catch {
+              // ignore
+            }
+          }
+          if (cachedClaudeRaw) {
+            try {
+              const parsed = JSON.parse(cachedClaudeRaw) as ModelOption[];
+              const filtered = Array.isArray(parsed)
+                ? parsed.filter((m) => m?.id && !isExcludedClaudeModel(m.id))
+                : [];
+              if (filtered.length > 0) {
+                setClaudeModels(filtered);
               }
             } catch {
               // ignore
@@ -212,11 +268,11 @@ export function WorkspaceApp() {
         }
 
         // Continuously check live Gemini models on startup if key exists
-        if (savedKey) {
-          listAvailableGeminiModels(savedKey)
+        if (savedGeminiKey) {
+          listAvailableGeminiModels(savedGeminiKey)
             .then((liveModels) => {
               if (active && liveModels.length > 0) {
-                setAvailableModels(liveModels);
+                setGeminiModels(liveModels);
                 localStorage.setItem(
                   STORAGE_KEYS.GEMINI_MODELS_CACHE,
                   JSON.stringify(liveModels)
@@ -225,12 +281,38 @@ export function WorkspaceApp() {
                   STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
                   String(Date.now())
                 );
-                if (!liveModels.some((m) => m.id === savedModel)) {
+                if (!liveModels.some((m) => m.id === savedGeminiModel)) {
                   const preferred =
                     liveModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
                     liveModels[0].id;
-                  setPreferredModel(preferred);
+                  setGeminiModel(preferred);
                   localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
+                }
+              }
+            })
+            .catch(() => {});
+        }
+
+        // Continuously check live Claude models on startup if key exists
+        if (savedClaudeKey) {
+          listAvailableClaudeModels(savedClaudeKey)
+            .then((liveModels) => {
+              if (active && liveModels.length > 0) {
+                setClaudeModels(liveModels);
+                localStorage.setItem(
+                  STORAGE_KEYS.CLAUDE_MODELS_CACHE,
+                  JSON.stringify(liveModels)
+                );
+                localStorage.setItem(
+                  STORAGE_KEYS.CLAUDE_MODELS_FETCHED_AT,
+                  String(Date.now())
+                );
+                if (!liveModels.some((m) => m.id === savedClaudeModel)) {
+                  const preferred =
+                    liveModels.find((m) => m.id === DEFAULT_CLAUDE_MODEL)?.id ||
+                    liveModels[0].id;
+                  setClaudeModel(preferred);
+                  localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, preferred);
                 }
               }
             })
@@ -424,12 +506,15 @@ export function WorkspaceApp() {
   const handleRegenerateSolution = useCallback(
     async (question: Question) => {
       if (!apiKey.trim()) {
-        toast.error("Add your Gemini API key first to regenerate answers.");
+        toast.error(
+          `Add your ${provider === "claude" ? "Claude" : "Gemini"} API key first to regenerate answers.`
+        );
         setSettingsOpen(true);
         return;
       }
       try {
         const newSolution = await regenerateSingleQuestionSolution({
+          provider,
           apiKey,
           model: preferredModel,
           subjectName: currentSubject.name,
@@ -450,10 +535,10 @@ export function WorkspaceApp() {
         });
         toast.success(`Regenerated solution for ${question.q_no}.`);
       } catch (err) {
-        toast.error(formatGeminiError(err));
+        toast.error(formatAiError(provider, err));
       }
     },
-    [apiKey, preferredModel, currentSubject.name, activeDataset, persistUpdatedDataset]
+    [provider, apiKey, preferredModel, currentSubject.name, activeDataset, persistUpdatedDataset]
   );
 
   const openBuilder = useCallback(
@@ -487,6 +572,7 @@ export function WorkspaceApp() {
           subjects={subjectOptions.filter((s) => s.status !== "planned")}
           enableFormulas={enableFormulas}
           hasApiKey={Boolean(apiKey.trim())}
+          provider={provider}
           notesCount={notesCount}
           isCustomSubject={Boolean(currentSubject.is_custom)}
           onOpenCreateSubject={(morphId) => openBuilder("create", morphId)}
@@ -510,6 +596,7 @@ export function WorkspaceApp() {
             enableFormulas={enableFormulas}
             notesCount={notesCount}
             hasApiKey={Boolean(apiKey.trim())}
+            provider={provider}
             apiKey={apiKey}
             preferredModel={preferredModel}
             intelligence={intelligence}
@@ -590,7 +677,7 @@ export function WorkspaceApp() {
                   className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
                 >
                   <Folder01Icon className="h-3.5 w-3.5" />
-                  <span>100% Local Storage &amp; BYOK Gemini</span>
+                  <span>100% Local Storage &amp; BYOK AI (Gemini / Claude)</span>
                 </Button>
               </div>
             </div>
@@ -609,14 +696,25 @@ export function WorkspaceApp() {
             onMorphRelease={() => setBuilderMorphId(undefined)}
             mode={builderMode}
             existingDataset={activeDataset}
-            apiKey={apiKey}
-            onApiKeyChange={setApiKey}
-            preferredModel={preferredModel}
-            onPreferredModelChange={setPreferredModel}
+            provider={provider}
+            onProviderChange={(next) => {
+              setProvider(next);
+              localStorage.setItem(STORAGE_KEYS.AI_PROVIDER, next);
+            }}
+            geminiKey={geminiKey}
+            onGeminiKeyChange={setGeminiKey}
+            claudeKey={claudeKey}
+            onClaudeKeyChange={setClaudeKey}
+            geminiModel={geminiModel}
+            onGeminiModelChange={setGeminiModel}
+            claudeModel={claudeModel}
+            onClaudeModelChange={setClaudeModel}
             intelligence={intelligence}
             onIntelligenceChange={setIntelligence}
-            availableModels={availableModels}
-            onAvailableModelsChange={setAvailableModels}
+            geminiModels={geminiModels}
+            onGeminiModelsChange={setGeminiModels}
+            claudeModels={claudeModels}
+            onClaudeModelsChange={setClaudeModels}
             onSubjectReady={handleSubjectReady}
           />
 
@@ -625,14 +723,25 @@ export function WorkspaceApp() {
             onOpenChange={setSettingsOpen}
             morphId={settingsMorphId}
             onMorphRelease={() => setSettingsMorphId(undefined)}
-            apiKey={apiKey}
-            onApiKeyChange={setApiKey}
-            preferredModel={preferredModel}
-            onPreferredModelChange={setPreferredModel}
+            provider={provider}
+            onProviderChange={(next) => {
+              setProvider(next);
+              localStorage.setItem(STORAGE_KEYS.AI_PROVIDER, next);
+            }}
+            geminiKey={geminiKey}
+            onGeminiKeyChange={setGeminiKey}
+            claudeKey={claudeKey}
+            onClaudeKeyChange={setClaudeKey}
+            geminiModel={geminiModel}
+            onGeminiModelChange={setGeminiModel}
+            claudeModel={claudeModel}
+            onClaudeModelChange={setClaudeModel}
             intelligence={intelligence}
             onIntelligenceChange={setIntelligence}
-            availableModels={availableModels}
-            onAvailableModelsChange={setAvailableModels}
+            geminiModels={geminiModels}
+            onGeminiModelsChange={setGeminiModels}
+            claudeModels={claudeModels}
+            onClaudeModelsChange={setClaudeModels}
             activeDataset={activeDataset}
             onSubjectsImported={handleSubjectsImported}
             onOpenCreateSubject={() => openBuilder("create")}

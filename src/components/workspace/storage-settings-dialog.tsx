@@ -26,10 +26,12 @@ import {
 import { filterSpringTransition } from "@/lib/motion";
 import { toast } from "@/components/ui/sonner";
 import {
+  CLAUDE_MODEL_OPTIONS,
+  DEFAULT_CLAUDE_MODEL,
   DEFAULT_GEMINI_MODEL,
   DEFAULT_INTELLIGENCE_LEVEL,
   GEMINI_MODEL_OPTIONS,
-  GeminiModelOption,
+  ModelOption,
   STORAGE_KEYS,
 } from "@/lib/constants";
 import {
@@ -37,6 +39,11 @@ import {
   listAvailableGeminiModels,
   validateGeminiKey,
 } from "@/lib/ai/gemini-client";
+import {
+  isExcludedClaudeModel,
+  listAvailableClaudeModels,
+  validateClaudeKey,
+} from "@/lib/ai/claude-client";
 import {
   StorageStatus,
   FolderSyncMeta,
@@ -55,7 +62,7 @@ import {
   restoreFromConnectedFolder,
   syncAllToConnectedFolder,
 } from "@/lib/storage";
-import { IntelligenceLevel, SubjectDataset } from "@/types";
+import { AiProvider, IntelligenceLevel, SubjectDataset } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface StorageSettingsDialogProps {
@@ -63,14 +70,22 @@ interface StorageSettingsDialogProps {
   onOpenChange: (open: boolean) => void;
   morphId?: string;
   onMorphRelease?: () => void;
-  apiKey: string;
-  onApiKeyChange: (key: string) => void;
-  preferredModel: string;
-  onPreferredModelChange: (model: string) => void;
+  provider: AiProvider;
+  onProviderChange: (provider: AiProvider) => void;
+  geminiKey: string;
+  onGeminiKeyChange: (key: string) => void;
+  claudeKey: string;
+  onClaudeKeyChange: (key: string) => void;
+  geminiModel: string;
+  onGeminiModelChange: (model: string) => void;
+  claudeModel: string;
+  onClaudeModelChange: (model: string) => void;
   intelligence: IntelligenceLevel;
   onIntelligenceChange: (level: IntelligenceLevel) => void;
-  availableModels?: GeminiModelOption[];
-  onAvailableModelsChange?: (models: GeminiModelOption[]) => void;
+  geminiModels?: ModelOption[];
+  onGeminiModelsChange?: (models: ModelOption[]) => void;
+  claudeModels?: ModelOption[];
+  onClaudeModelsChange?: (models: ModelOption[]) => void;
   activeDataset: SubjectDataset;
   onSubjectsImported: (imported: SubjectDataset[]) => void;
   onOpenCreateSubject?: () => void;
@@ -94,30 +109,48 @@ export function StorageSettingsDialog({
   onOpenChange,
   morphId,
   onMorphRelease,
-  apiKey,
-  onApiKeyChange,
-  preferredModel,
-  onPreferredModelChange,
+  provider,
+  onProviderChange,
+  geminiKey,
+  onGeminiKeyChange,
+  claudeKey,
+  onClaudeKeyChange,
+  geminiModel,
+  onGeminiModelChange,
+  claudeModel,
+  onClaudeModelChange,
   intelligence,
   onIntelligenceChange,
-  availableModels,
-  onAvailableModelsChange,
+  geminiModels,
+  onGeminiModelsChange,
+  claudeModels,
+  onClaudeModelsChange,
   activeDataset,
   onSubjectsImported,
   onOpenCreateSubject,
 }: StorageSettingsDialogProps) {
-  const [activeTab, setActiveTab] = useState<"gemini" | "storage">("gemini");
-  const [draftKey, setDraftKey] = useState(apiKey);
+  const [activeTab, setActiveTab] = useState<"ai" | "storage">("ai");
+  const isClaude = provider === "claude";
+  const activeSavedKey = isClaude ? claudeKey : geminiKey;
+  const activeSavedModel = isClaude ? claudeModel : geminiModel;
+
+  const [draftGeminiKey, setDraftGeminiKey] = useState(geminiKey);
+  const [draftClaudeKey, setDraftClaudeKey] = useState(claudeKey);
+  const draftKey = isClaude ? draftClaudeKey : draftGeminiKey;
+  const setDraftKey = isClaude ? setDraftClaudeKey : setDraftGeminiKey;
+
   const [showKey, setShowKey] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   const [isRefreshingModels, setIsRefreshingModels] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [verifiedNotice, setVerifiedNotice] = useState<string | null>(null);
-  const [modelList, setModelList] = useState<GeminiModelOption[]>(
-    availableModels && availableModels.length > 0
-      ? availableModels
-      : GEMINI_MODEL_OPTIONS
+  const [geminiModelList, setGeminiModelList] = useState<ModelOption[]>(
+    geminiModels && geminiModels.length > 0 ? geminiModels : GEMINI_MODEL_OPTIONS
   );
+  const [claudeModelList, setClaudeModelList] = useState<ModelOption[]>(
+    claudeModels && claudeModels.length > 0 ? claudeModels : CLAUDE_MODEL_OPTIONS
+  );
+  const modelList = isClaude ? claudeModelList : geminiModelList;
 
   const [storageStatus, setStorageStatus] = useState<StorageStatus>({
     supported: true,
@@ -159,24 +192,32 @@ export function StorageSettingsDialog({
     wasOpenRef.current = true;
 
     let active = true;
-    const initialKey = apiKey;
-    const initialModel = preferredModel;
 
-    setDraftKey(initialKey);
+    setDraftGeminiKey(geminiKey);
+    setDraftClaudeKey(claudeKey);
     setKeyError(null);
     setVerifiedNotice(null);
     setPersistHint(null);
     setFolderHint(null);
-    setActiveTab("gemini");
+    setActiveTab("ai");
 
-    const filterFour = (list: GeminiModelOption[]) =>
+    const filterGeminiFour = (list: ModelOption[]) =>
       list.filter((m) => !isExcludedModel(m.id)).slice(0, 4);
+    const filterClaudeFour = (list: ModelOption[]) =>
+      list.filter((m) => !isExcludedClaudeModel(m.id)).slice(0, 4);
 
-    if (availableModels && availableModels.length > 0) {
-      const filtered = filterFour(availableModels);
-      setModelList(filtered.length > 0 ? filtered : GEMINI_MODEL_OPTIONS);
+    if (geminiModels && geminiModels.length > 0) {
+      const filtered = filterGeminiFour(geminiModels);
+      setGeminiModelList(filtered.length > 0 ? filtered : GEMINI_MODEL_OPTIONS);
     } else {
-      setModelList(GEMINI_MODEL_OPTIONS);
+      setGeminiModelList(GEMINI_MODEL_OPTIONS);
+    }
+
+    if (claudeModels && claudeModels.length > 0) {
+      const filtered = filterClaudeFour(claudeModels);
+      setClaudeModelList(filtered.length > 0 ? filtered : CLAUDE_MODEL_OPTIONS);
+    } else {
+      setClaudeModelList(CLAUDE_MODEL_OPTIONS);
     }
 
     // Defer async state updates until after the dialog open morph finishes
@@ -184,28 +225,56 @@ export function StorageSettingsDialog({
       if (!active) return;
       refreshStatus().catch(() => {});
 
-      if (initialKey.trim()) {
+      const syncTargetKey = isClaude ? claudeKey : geminiKey;
+      if (syncTargetKey.trim()) {
         setIsRefreshingModels(true);
-        listAvailableGeminiModels(initialKey)
+        const fetcher = isClaude
+          ? listAvailableClaudeModels(syncTargetKey)
+          : listAvailableGeminiModels(syncTargetKey);
+
+        fetcher
           .then((liveModels) => {
-            const trimmedModels = filterFour(liveModels);
+            const trimmedModels = isClaude
+              ? filterClaudeFour(liveModels)
+              : filterGeminiFour(liveModels);
             if (!active || trimmedModels.length === 0) return;
-            setModelList(trimmedModels);
-            onAvailableModelsChange?.(trimmedModels);
-            localStorage.setItem(
-              STORAGE_KEYS.GEMINI_MODELS_CACHE,
-              JSON.stringify(trimmedModels)
-            );
-            localStorage.setItem(
-              STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
-              String(Date.now())
-            );
-            if (!trimmedModels.some((m) => m.id === initialModel)) {
-              const preferred =
-                trimmedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
-                trimmedModels[0].id;
-              onPreferredModelChange(preferred);
-              localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
+
+            if (isClaude) {
+              setClaudeModelList(trimmedModels);
+              onClaudeModelsChange?.(trimmedModels);
+              localStorage.setItem(
+                STORAGE_KEYS.CLAUDE_MODELS_CACHE,
+                JSON.stringify(trimmedModels)
+              );
+              localStorage.setItem(
+                STORAGE_KEYS.CLAUDE_MODELS_FETCHED_AT,
+                String(Date.now())
+              );
+              if (!trimmedModels.some((m) => m.id === claudeModel)) {
+                const preferred =
+                  trimmedModels.find((m) => m.id === DEFAULT_CLAUDE_MODEL)?.id ||
+                  trimmedModels[0].id;
+                onClaudeModelChange(preferred);
+                localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, preferred);
+              }
+            } else {
+              setGeminiModelList(trimmedModels);
+              onGeminiModelsChange?.(trimmedModels);
+              localStorage.setItem(
+                STORAGE_KEYS.GEMINI_MODELS_CACHE,
+                JSON.stringify(trimmedModels)
+              );
+              localStorage.setItem(
+                STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
+                String(Date.now())
+              );
+              if (!trimmedModels.some((m) => m.id === geminiModel)) {
+                const preferred =
+                  trimmedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
+                  trimmedModels[0].id;
+                onGeminiModelChange(preferred);
+                localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, preferred);
+              }
             }
           })
           .catch(() => {})
@@ -221,60 +290,100 @@ export function StorageSettingsDialog({
     };
   }, [
     open,
-    apiKey,
-    availableModels,
-    preferredModel,
-    onAvailableModelsChange,
-    onPreferredModelChange,
+    isClaude,
+    geminiKey,
+    claudeKey,
+    geminiModel,
+    claudeModel,
+    geminiModels,
+    claudeModels,
+    onGeminiModelsChange,
+    onClaudeModelsChange,
+    onGeminiModelChange,
+    onClaudeModelChange,
   ]);
 
   const verifyAndSaveKey = async () => {
     const trimmed = draftKey.trim();
     if (!trimmed) {
-      setKeyError("Paste your Gemini API key from Google AI Studio first.");
+      setKeyError(
+        isClaude
+          ? "Paste your Claude API key from Anthropic Console first."
+          : "Paste your Gemini API key from Google AI Studio first."
+      );
       return;
     }
 
     setIsValidating(true);
     setKeyError(null);
     setVerifiedNotice(null);
-    const res = await validateGeminiKey(
-      trimmed,
-      preferredModel || DEFAULT_GEMINI_MODEL
-    );
+
+    const defaultModel = isClaude ? DEFAULT_CLAUDE_MODEL : DEFAULT_GEMINI_MODEL;
+    const res = isClaude
+      ? await validateClaudeKey(trimmed, activeSavedModel || defaultModel)
+      : await validateGeminiKey(trimmed, activeSavedModel || defaultModel);
     setIsValidating(false);
 
     if (res.ok) {
-      onApiKeyChange(trimmed);
-      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, trimmed);
+      if (isClaude) {
+        onClaudeKeyChange(trimmed);
+        localStorage.setItem(STORAGE_KEYS.CLAUDE_KEY, trimmed);
+      } else {
+        onGeminiKeyChange(trimmed);
+        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, trimmed);
+      }
 
-      let activeModelId = preferredModel || DEFAULT_GEMINI_MODEL;
+      let activeModelId = activeSavedModel || defaultModel;
       const syncedModels = (res.models || [])
-        .filter((m) => !isExcludedModel(m.id))
+        .filter((m) => (isClaude ? !isExcludedClaudeModel(m.id) : !isExcludedModel(m.id)))
         .slice(0, 4);
 
       if (syncedModels.length > 0) {
-        setModelList(syncedModels);
-        onAvailableModelsChange?.(syncedModels);
-        localStorage.setItem(
-          STORAGE_KEYS.GEMINI_MODELS_CACHE,
-          JSON.stringify(syncedModels)
-        );
-        localStorage.setItem(
-          STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
-          String(Date.now())
-        );
+        if (isClaude) {
+          setClaudeModelList(syncedModels);
+          onClaudeModelsChange?.(syncedModels);
+          localStorage.setItem(
+            STORAGE_KEYS.CLAUDE_MODELS_CACHE,
+            JSON.stringify(syncedModels)
+          );
+          localStorage.setItem(
+            STORAGE_KEYS.CLAUDE_MODELS_FETCHED_AT,
+            String(Date.now())
+          );
+        } else {
+          setGeminiModelList(syncedModels);
+          onGeminiModelsChange?.(syncedModels);
+          localStorage.setItem(
+            STORAGE_KEYS.GEMINI_MODELS_CACHE,
+            JSON.stringify(syncedModels)
+          );
+          localStorage.setItem(
+            STORAGE_KEYS.GEMINI_MODELS_FETCHED_AT,
+            String(Date.now())
+          );
+        }
+
         if (!syncedModels.some((m) => m.id === activeModelId)) {
           activeModelId =
-            syncedModels.find((m) => m.id === DEFAULT_GEMINI_MODEL)?.id ||
+            syncedModels.find((m) => m.id === defaultModel)?.id ||
             syncedModels[0].id;
-          onPreferredModelChange(activeModelId);
-          localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, activeModelId);
+          if (isClaude) {
+            onClaudeModelChange(activeModelId);
+            localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, activeModelId);
+          } else {
+            onGeminiModelChange(activeModelId);
+            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, activeModelId);
+          }
         }
       } else if (res.testedModel && res.testedModel !== activeModelId) {
         activeModelId = res.testedModel;
-        onPreferredModelChange(activeModelId);
-        localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, activeModelId);
+        if (isClaude) {
+          onClaudeModelChange(activeModelId);
+          localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, activeModelId);
+        } else {
+          onGeminiModelChange(activeModelId);
+          localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, activeModelId);
+        }
       }
 
       const testedLabel =
@@ -287,7 +396,9 @@ export function StorageSettingsDialog({
         ? `Saved & verified live with ${testedLabel} (${res.latencyMs} ms)`
         : `Saved & verified live with ${testedLabel}`;
       setVerifiedNotice(noticeText);
-      toast.success("Gemini key saved & live test passed");
+      toast.success(
+        `${isClaude ? "Claude" : "Gemini"} key saved & live test passed`
+      );
     } else {
       setKeyError(res.error || "Could not verify this API key.");
     }
@@ -297,9 +408,15 @@ export function StorageSettingsDialog({
     setDraftKey("");
     setKeyError(null);
     setVerifiedNotice(null);
-    onApiKeyChange("");
-    localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
-    toast.info("Removed API key from this browser.");
+    if (isClaude) {
+      onClaudeKeyChange("");
+      localStorage.removeItem(STORAGE_KEYS.CLAUDE_KEY);
+      toast.info("Removed Claude API key from this browser.");
+    } else {
+      onGeminiKeyChange("");
+      localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+      toast.info("Removed Gemini API key from this browser.");
+    }
   };
 
   const handleLockStorage = async () => {
@@ -409,8 +526,10 @@ export function StorageSettingsDialog({
   const fsaSupported = isFileSystemAccessSupported();
   const opfsActive = isOpfsSupported();
   const activeIntelligence = intelligence || DEFAULT_INTELLIGENCE_LEVEL;
-  const savedMaskedKey = maskKeyPreview(apiKey);
-  const hasUnsavedKeyEdit = Boolean(draftKey.trim()) && draftKey.trim() !== apiKey.trim();
+  const savedMaskedKey = maskKeyPreview(activeSavedKey);
+  const hasUnsavedKeyEdit =
+    Boolean(draftKey.trim()) && draftKey.trim() !== activeSavedKey.trim();
+  const providerLabel = isClaude ? "Claude" : "Gemini";
 
   return (
     <MorphDialog
@@ -428,14 +547,14 @@ export function StorageSettingsDialog({
             Key &amp; Storage
           </MorphDialogTitle>
           <Badge
-            variant={hasUnsavedKeyEdit ? "peach" : apiKey ? "sky" : "subtle"}
+            variant={hasUnsavedKeyEdit ? "peach" : activeSavedKey ? "sky" : "subtle"}
             className="text-[11px] font-medium rounded-full px-2.5 py-0.5"
           >
             {hasUnsavedKeyEdit
-              ? "Unsaved Key"
+              ? `Unsaved ${providerLabel} Key`
               : savedMaskedKey
-              ? `Saved • ${savedMaskedKey}`
-              : "Key Needed"}
+              ? `${providerLabel} • ${savedMaskedKey}`
+              : `${providerLabel} Key Needed`}
           </Badge>
         </div>
 
@@ -445,7 +564,7 @@ export function StorageSettingsDialog({
         >
           {({ hoverProps, renderHoverPill }) =>
             [
-              { id: "gemini" as const, label: "Gemini Key" },
+              { id: "ai" as const, label: "AI Keys" },
               { id: "storage" as const, label: "PC Storage" },
             ].map((tab) => {
               const isActive = activeTab === tab.id;
@@ -485,32 +604,80 @@ export function StorageSettingsDialog({
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-        {activeTab === "gemini" && (
+        {activeTab === "ai" && (
           <>
+            {/* Active Provider Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <span className="text-xs font-semibold text-foreground">
+                Active AI Provider
+              </span>
+              <div className="track-3d-recessed inline-flex items-center gap-0.5 rounded-xl bg-secondary/80 dark:bg-secondary/60 p-0.5">
+                {(
+                  [
+                    { id: "gemini" as const, label: "Google Gemini", hasKey: Boolean(geminiKey.trim()) },
+                    { id: "claude" as const, label: "Anthropic Claude", hasKey: Boolean(claudeKey.trim()) },
+                  ]
+                ).map((item) => {
+                  const active = provider === item.id;
+                  return (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        onProviderChange(item.id);
+                        setKeyError(null);
+                        setVerifiedNotice(null);
+                      }}
+                      className={cn(
+                        "h-7 px-3 rounded-lg font-heading text-xs gap-1.5 transition-all",
+                        active
+                          ? "bg-card text-foreground font-semibold shadow-2xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      {item.hasKey && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue-solid)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Section 1: API Key Input */}
             <div className="rounded-2xl bg-[var(--accent-blue-bg)]/40 p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label
-                  htmlFor="setup-gemini-key"
+                  htmlFor="setup-provider-key"
                   className="text-xs font-semibold text-foreground flex items-center gap-1.5"
                 >
                   <Lock01Icon className="h-3.5 w-3.5 text-[var(--accent-blue-fg)]" />
-                  <span>Gemini API Key</span>
+                  <span>{isClaude ? "Claude API Key" : "Gemini API Key"}</span>
                 </label>
                 <a
-                  href="https://aistudio.google.com/apikey"
+                  href={
+                    isClaude
+                      ? "https://console.anthropic.com/settings/keys"
+                      : "https://aistudio.google.com/apikey"
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-medium text-[var(--accent-blue-fg)] underline underline-offset-2"
                 >
-                  Get free key
+                  {isClaude ? "Get Claude key" : "Get free key"}
                 </a>
               </div>
 
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
                   <Input
-                    id="setup-gemini-key"
+                    id="setup-provider-key"
                     type={showKey ? "text" : "password"}
                     value={draftKey}
                     onChange={(e) => {
@@ -518,7 +685,7 @@ export function StorageSettingsDialog({
                       setKeyError(null);
                       setVerifiedNotice(null);
                     }}
-                    placeholder="AIzaSy..."
+                    placeholder={isClaude ? "sk-ant-api03-..." : "AIzaSy..."}
                     className="h-10 pr-10 rounded-xl bg-secondary border border-border/70 text-sm text-foreground placeholder:text-foreground/45 focus-visible:bg-secondary focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <Button
@@ -547,7 +714,7 @@ export function StorageSettingsDialog({
                     : "Test Key"}
                 </Button>
 
-                {apiKey && (
+                {activeSavedKey && (
                   <Button
                     type="button"
                     variant="ghost"
@@ -589,7 +756,7 @@ export function StorageSettingsDialog({
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 flex-1">
                   {modelList.slice(0, 4).map((m) => {
-                    const active = preferredModel === m.id;
+                    const active = activeSavedModel === m.id;
                     return (
                       <Button
                         key={m.id}
@@ -597,8 +764,13 @@ export function StorageSettingsDialog({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          onPreferredModelChange(m.id);
-                          localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, m.id);
+                          if (isClaude) {
+                            onClaudeModelChange(m.id);
+                            localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, m.id);
+                          } else {
+                            onGeminiModelChange(m.id);
+                            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, m.id);
+                          }
                         }}
                         className={cn(
                           "h-8 px-3 rounded-full text-xs transition-all",
@@ -883,7 +1055,7 @@ export function StorageSettingsDialog({
         </Button>
 
         <div className="flex items-center gap-2">
-          {activeTab === "gemini" && hasUnsavedKeyEdit ? (
+          {activeTab === "ai" && hasUnsavedKeyEdit ? (
             <Button
               type="button"
               variant="blue"

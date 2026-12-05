@@ -1,8 +1,11 @@
 import { Part, Type } from "@google/genai";
 import {
+  AiProvider,
   FormulaPlaybook,
   GenerationProgress,
+  IntelligenceLevel,
   MasterFormula,
+  PyqFileAttachment,
   PyqPaperBatch,
   Question,
   SubjectDataset,
@@ -10,8 +13,82 @@ import {
   SubjectMeta,
   TopicCluster,
 } from "@/types";
-import { createGeminiClient, generateStructuredJson } from "./gemini-client";
+import { createGeminiClient, formatGeminiError, generateStructuredJson } from "./gemini-client";
+import { formatClaudeError, generateClaudeStructuredJson } from "./claude-client";
 import { cropImageRegion } from "./image-cropper";
+
+interface AiExecutionContext {
+  provider: AiProvider;
+  apiKey: string;
+  model: string;
+  intelligence?: IntelligenceLevel;
+  geminiClient?: ReturnType<typeof createGeminiClient>;
+}
+
+function createAiExecutionContext(opts: {
+  provider?: AiProvider;
+  apiKey: string;
+  model: string;
+  intelligence?: IntelligenceLevel;
+}): AiExecutionContext {
+  const provider: AiProvider = opts.provider || "gemini";
+  return {
+    provider,
+    apiKey: opts.apiKey,
+    model: opts.model,
+    intelligence: opts.intelligence,
+    geminiClient: provider === "gemini" ? createGeminiClient(opts.apiKey) : undefined,
+  };
+}
+
+export function formatAiError(provider: AiProvider, err: unknown): string {
+  return provider === "claude" ? formatClaudeError(err) : formatGeminiError(err);
+}
+
+async function generateProviderStructuredJson<T>(opts: {
+  ctx: AiExecutionContext;
+  prompt: string;
+  files?: PyqFileAttachment[];
+  responseJsonSchema: Record<string, unknown>;
+  signal?: AbortSignal;
+}): Promise<T> {
+  const { ctx, prompt, files, responseJsonSchema, signal } = opts;
+
+  if (ctx.provider === "claude") {
+    return generateClaudeStructuredJson<T>({
+      apiKey: ctx.apiKey,
+      model: ctx.model,
+      intelligence: ctx.intelligence,
+      textPrompt: prompt,
+      files,
+      responseJsonSchema,
+      signal,
+    });
+  }
+
+  const ai = ctx.geminiClient || createGeminiClient(ctx.apiKey);
+  const contents: string | Array<string | Part> =
+    files && files.length > 0
+      ? [
+          prompt,
+          ...files.map((file) => ({
+            inlineData: {
+              mimeType: file.mimeType,
+              data: file.base64Data,
+            },
+          })),
+        ]
+      : prompt;
+
+  return generateStructuredJson<T>({
+    ai,
+    model: ctx.model,
+    intelligence: ctx.intelligence,
+    contents,
+    responseJsonSchema,
+    signal,
+  });
+}
 
 interface ExtractedQuestionRaw {
   q_no: string;
@@ -117,8 +194,7 @@ function normalizeQuestionType(raw: string): "Theory" | "Numerical" | "Derivatio
 }
 
 async function extractBatchQuestions(opts: {
-  ai: ReturnType<typeof createGeminiClient>;
-  model: string;
+  ctx: AiExecutionContext;
   batch: PyqPaperBatch;
   config: SubjectGenerationConfig;
   subjectName: string;
@@ -127,9 +203,8 @@ async function extractBatchQuestions(opts: {
   questions: Question[];
   suggestedUnits: Array<{ num: number; title: string; short_title: string }>;
 }> {
-  const { ai, model, batch, config, subjectName, signal } = opts;
+  const { ctx, batch, config, subjectName, signal } = opts;
   const imageFiles = batch.files.filter((f) => f.mimeType.startsWith("image/"));
-  const parts: Array<string | Part> = [];
 
   const syllabusHint = `Organize all questions logically into 4 to 5 numbered syllabus Units (1..5) appropriate for "${subjectName}".`;
 
@@ -140,8 +215,7 @@ There are ${imageFiles.length} attached paper image(s) indexed 0 to ${imageFiles
 If a question includes a diagram, graph, circuit, tree, table, or visual figure (or if it is clearer with its cropped snippet), set has_diagram=true, image_index to the 0-based image index, figure_box to [ymin, xmin, ymax, xmax] on a 0..1000 normalized scale tightly enclosing the diagram/question region, and figure_caption to a short label.`
       : `Do not invent bounding boxes.`;
 
-  parts.push(
-    `You are an expert university exam paper parser for "${subjectName}".
+  const prompt = `You are an expert university exam paper parser for "${subjectName}".
 Extract EVERY individual question and sub-question (a, b, c, OR options, etc.) verbatim from the provided ${batch.year} PYQ input.
 
 RULES:
@@ -151,17 +225,7 @@ RULES:
 - Classify each question type strictly as "Theory", "Numerical", or "Derivation".
 - ${screenshotHint}
 
-${batch.rawText.trim() ? `PASTED PYQ TEXT (${batch.year}):\n${batch.rawText.trim()}` : ""}`
-  );
-
-  for (const file of batch.files) {
-    parts.push({
-      inlineData: {
-        mimeType: file.mimeType,
-        data: file.base64Data,
-      },
-    });
-  }
+${batch.rawText.trim() ? `PASTED PYQ TEXT (${batch.year}):\n${batch.rawText.trim()}` : ""}`;
 
   const schema: Record<string, unknown> = {
     type: Type.OBJECT,
@@ -206,11 +270,10 @@ ${batch.rawText.trim() ? `PASTED PYQ TEXT (${batch.year}):\n${batch.rawText.trim
     required: ["suggested_units", "questions"],
   };
 
-  const result = await generateStructuredJson<ExtractedBatchResponse>({
-    ai,
-    model,
-    intelligence: config.intelligence,
-    contents: parts,
+  const result = await generateProviderStructuredJson<ExtractedBatchResponse>({
+    ctx,
+    prompt,
+    files: batch.files,
     responseJsonSchema: schema,
     signal,
   });
@@ -269,8 +332,7 @@ ${batch.rawText.trim() ? `PASTED PYQ TEXT (${batch.year}):\n${batch.rawText.trim
 }
 
 async function clusterQuestionsAcrossYears(opts: {
-  ai: ReturnType<typeof createGeminiClient>;
-  model: string;
+  ctx: AiExecutionContext;
   questions: Question[];
   subjectName: string;
   suggestedUnits: Array<{ num: number; title: string; short_title: string }>;
@@ -282,7 +344,7 @@ async function clusterQuestionsAcrossYears(opts: {
   units: Array<{ num: number; title: string; short_title: string; co: string }>;
   unitTitles: Record<string, string>;
 }> {
-  const { ai, model, questions, subjectName, suggestedUnits, config, signal } = opts;
+  const { ctx, questions, subjectName, suggestedUnits, signal } = opts;
 
   const compactQuestions = questions.map((q) => ({
     id: q.id,
@@ -340,11 +402,9 @@ CRITICAL CLUSTERING RULES:
 QUESTIONS:
 ${JSON.stringify(compactQuestions)}`;
 
-  const res = await generateStructuredJson<ClusteringResponse>({
-    ai,
-    model,
-    intelligence: config.intelligence,
-    contents: prompt,
+  const res = await generateProviderStructuredJson<ClusteringResponse>({
+    ctx,
+    prompt,
     responseJsonSchema: schema,
     signal,
   });
@@ -463,15 +523,14 @@ ${JSON.stringify(compactQuestions)}`;
 }
 
 async function generateSolutionsForQuestions(opts: {
-  ai: ReturnType<typeof createGeminiClient>;
-  model: string;
+  ctx: AiExecutionContext;
   questionsToSolve: Question[];
   subjectName: string;
   config: SubjectGenerationConfig;
   onBatchDone?: (doneCount: number, totalCount: number) => void;
   signal?: AbortSignal;
 }): Promise<Map<string, string>> {
-  const { ai, model, questionsToSolve, subjectName, config, onBatchDone, signal } = opts;
+  const { ctx, questionsToSolve, subjectName, config, onBatchDone, signal } = opts;
   const solutionMap = new Map<string, string>();
   const batchSize = 6;
   const styleDirective = buildStyleDirective(config);
@@ -521,11 +580,9 @@ FORMATTING RULES (STRICT):
 QUESTIONS:
 ${JSON.stringify(payload)}`;
 
-    const res = await generateStructuredJson<SolvedBatchResponse>({
-      ai,
-      model,
-      intelligence: config.intelligence,
-      contents: prompt,
+    const res = await generateProviderStructuredJson<SolvedBatchResponse>({
+      ctx,
+      prompt,
       responseJsonSchema: schema,
       signal,
     });
@@ -541,15 +598,14 @@ ${JSON.stringify(payload)}`;
 }
 
 async function generateFormulasAndPlaybooks(opts: {
-  ai: ReturnType<typeof createGeminiClient>;
-  model: string;
+  ctx: AiExecutionContext;
   subjectName: string;
   questions: Question[];
   clusters: TopicCluster[];
   unitTitles: Record<string, string>;
   signal?: AbortSignal;
 }): Promise<{ formulas: MasterFormula[]; playbooks: FormulaPlaybook[] }> {
-  const { ai, model, subjectName, questions, clusters, unitTitles, signal } = opts;
+  const { ctx, subjectName, questions, clusters, unitTitles, signal } = opts;
 
   const schema: Record<string, unknown> = {
     type: Type.OBJECT,
@@ -622,10 +678,9 @@ RULES:
 - Keep frequency badges short like "3x Repeated" or "Core Formula".
 - If the subject has algorithms/complexities instead of physics/engineering equations, include governing recurrence/complexity equations and step-by-step algorithm playbooks.`;
 
-  const res = await generateStructuredJson<FormulasResponse>({
-    ai,
-    model,
-    contents: prompt,
+  const res = await generateProviderStructuredJson<FormulasResponse>({
+    ctx,
+    prompt,
     responseJsonSchema: schema,
     signal,
   });
@@ -667,6 +722,7 @@ RULES:
 }
 
 export async function generateCustomSubjectWithGemini(opts: {
+  provider?: AiProvider;
   apiKey: string;
   subjectName: string;
   shortName: string;
@@ -678,6 +734,7 @@ export async function generateCustomSubjectWithGemini(opts: {
   signal?: AbortSignal;
 }): Promise<SubjectDataset> {
   const {
+    provider,
     apiKey,
     subjectName,
     shortName,
@@ -689,8 +746,13 @@ export async function generateCustomSubjectWithGemini(opts: {
     signal,
   } = opts;
 
-  const ai = createGeminiClient(apiKey);
-  const model = config.model;
+  const activeProvider: AiProvider = provider || config.provider || "gemini";
+  const ctx = createAiExecutionContext({
+    provider: activeProvider,
+    apiKey,
+    model: config.model,
+    intelligence: config.intelligence,
+  });
   const validBatches = batches.filter(
     (b) => b.rawText.trim().length > 0 || b.files.length > 0
   );
@@ -712,8 +774,7 @@ export async function generateCustomSubjectWithGemini(opts: {
     });
 
     const extracted = await extractBatchQuestions({
-      ai,
-      model,
+      ctx,
       batch,
       config,
       subjectName,
@@ -738,8 +799,7 @@ export async function generateCustomSubjectWithGemini(opts: {
   });
 
   const clustered = await clusterQuestionsAcrossYears({
-    ai,
-    model,
+    ctx,
     questions: allQuestions,
     subjectName,
     suggestedUnits: allSuggestedUnits,
@@ -760,8 +820,7 @@ export async function generateCustomSubjectWithGemini(opts: {
     });
 
     const solMap = await generateSolutionsForQuestions({
-      ai,
-      model,
+      ctx,
       questionsToSolve: finalQuestions,
       subjectName,
       config,
@@ -806,8 +865,7 @@ export async function generateCustomSubjectWithGemini(opts: {
     });
 
     const generated = await generateFormulasAndPlaybooks({
-      ai,
-      model,
+      ctx,
       subjectName,
       questions: finalQuestions,
       clusters: finalClusters,
@@ -849,7 +907,7 @@ export async function generateCustomSubjectWithGemini(opts: {
     is_template: false,
     enable_formulas: config.enableFormulas,
     enable_screenshots: config.enableScreenshots,
-    generation_config: config,
+    generation_config: { ...config, provider: activeProvider },
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
@@ -863,29 +921,55 @@ export async function generateCustomSubjectWithGemini(opts: {
   };
 }
 
+export const generateCustomSubject = generateCustomSubjectWithGemini;
+
 /**
  * Appends a new PYQ batch (e.g., another exam year) into an existing subject,
  * merges repeat clusters across all years, and generates solutions for the new questions.
  */
 export async function appendPaperToSubjectWithGemini(opts: {
+  provider?: AiProvider;
   apiKey: string;
   existing: SubjectDataset;
   batch: PyqPaperBatch;
   model: string;
+  intelligence?: IntelligenceLevel;
   generateSolutions: boolean;
   onProgress: (p: GenerationProgress) => void;
   signal?: AbortSignal;
 }): Promise<SubjectDataset> {
-  const { apiKey, existing, batch, model, generateSolutions, onProgress, signal } = opts;
-  const ai = createGeminiClient(apiKey);
+  const {
+    provider,
+    apiKey,
+    existing,
+    batch,
+    model,
+    intelligence,
+    generateSolutions,
+    onProgress,
+    signal,
+  } = opts;
+
+  const activeProvider: AiProvider =
+    provider || existing.subject.generation_config?.provider || "gemini";
+  const resolvedIntelligence =
+    intelligence || existing.subject.generation_config?.intelligence || "low";
+
+  const ctx = createAiExecutionContext({
+    provider: activeProvider,
+    apiKey,
+    model,
+    intelligence: resolvedIntelligence,
+  });
 
   const config: SubjectGenerationConfig = {
+    provider: activeProvider,
     enableScreenshots: existing.subject.enable_screenshots ?? true,
     enableFormulas: existing.subject.enable_formulas ?? true,
     markingScheme: existing.subject.generation_config?.markingScheme || "Auto-detect",
     solutionStyle: existing.subject.generation_config?.solutionStyle || "detailed",
     generationMode: generateSolutions ? "full" : "extract_only",
-    intelligence: existing.subject.generation_config?.intelligence || "low",
+    intelligence: resolvedIntelligence,
     model,
   };
 
@@ -897,8 +981,7 @@ export async function appendPaperToSubjectWithGemini(opts: {
   });
 
   const extracted = await extractBatchQuestions({
-    ai,
-    model,
+    ctx,
     batch,
     config,
     subjectName: existing.subject.name,
@@ -919,8 +1002,7 @@ export async function appendPaperToSubjectWithGemini(opts: {
       total: newQuestions.length,
     });
     const solMap = await generateSolutionsForQuestions({
-      ai,
-      model,
+      ctx,
       questionsToSolve: newQuestions,
       subjectName: existing.subject.name,
       config,
@@ -960,8 +1042,7 @@ export async function appendPaperToSubjectWithGemini(opts: {
   );
 
   const reclustered = await clusterQuestionsAcrossYears({
-    ai,
-    model,
+    ctx,
     questions: combinedRaw,
     subjectName: existing.subject.name,
     suggestedUnits: existing.subject.units.map((u) => ({
@@ -1001,18 +1082,28 @@ export async function appendPaperToSubjectWithGemini(opts: {
   };
 }
 
+export const appendPaperToSubject = appendPaperToSubjectWithGemini;
+
 /**
- * Regenerates or improves a single question's solution using the user's Gemini API key.
+ * Regenerates or improves a single question's solution using the user's configured AI provider key.
  */
 export async function regenerateSingleQuestionSolution(opts: {
+  provider?: AiProvider;
   apiKey: string;
   model: string;
   subjectName: string;
   question: Question;
   instruction?: string;
 }): Promise<string> {
-  const ai = createGeminiClient(opts.apiKey);
+  const activeProvider: AiProvider = opts.provider || "gemini";
+  const ctx = createAiExecutionContext({
+    provider: activeProvider,
+    apiKey: opts.apiKey,
+    model: opts.model,
+    intelligence: "high",
+  });
   const config: SubjectGenerationConfig = {
+    provider: activeProvider,
     enableScreenshots: false,
     enableFormulas: false,
     markingScheme: `${opts.question.marks}M`,
@@ -1023,8 +1114,7 @@ export async function regenerateSingleQuestionSolution(opts: {
   };
 
   const solMap = await generateSolutionsForQuestions({
-    ai,
-    model: opts.model,
+    ctx,
     questionsToSolve: [opts.question],
     subjectName: opts.subjectName,
     config,

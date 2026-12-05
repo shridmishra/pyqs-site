@@ -7,7 +7,7 @@
   "branch": "Starter Template",
   "semester": "Sample Subject",
   "academic_year": "2025",
-  "description": "Interactive starter template showcasing repeat detection, KaTeX equations, diagram previews, and formula playbooks. Paste your Gemini API key to generate any custom subject from your own PYQs.",
+  "description": "Interactive starter template showcasing repeat detection, KaTeX equations, diagram previews, and formula playbooks. Paste your Gemini or Claude API key to generate any custom subject from your own PYQs.",
   "storage_prefix": "template_dsa",
   "unit_titles": {
     "1": "Asymptotics & Recurrence",

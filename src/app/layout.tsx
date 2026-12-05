@@ -75,7 +75,7 @@ const siteUrl =
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7fa" },
     { media: "(prefers-color-scheme: dark)", color: "#1a1a1e" },
   ],
   width: "device-width",
@@ -87,19 +87,19 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "pyqs.site — Open-Source Exam Intelligence & AI Study Builder",
+    default: "pyqs.site | Past Exam Papers Sorted by What Repeats",
     template: "%s | pyqs.site",
   },
   description:
-    "Bring your own Gemini API key to turn previous year question papers (text, PDFs, screenshots) into structured checklists, repeat trend clusters, formulas, and local-first exam prep.",
+    "Upload past exam papers (PDFs or screenshots) in your browser to group repeated questions, clean math steps, and cropped diagrams. Free and saved on your PC.",
   applicationName: "pyqs.site",
   publisher: "pyqs.site",
   keywords: [
     "pyqs.site",
     "Previous Year Questions",
-    "Exam Intelligence",
-    "BYOK Gemini",
-    "Open Source Exam Prep",
+    "Past Exam Papers",
+    "Repeated Exam Questions",
+    "PYQ Tracker",
     "Local-first Study App",
     "Formula Cheat Sheet",
     "Exam Timetable",
@@ -108,27 +108,19 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "pyqs.site — Open-Source Exam Intelligence & AI Study Builder",
+    title: "pyqs.site | Past Exam Papers Sorted by What Repeats",
     description:
-      "Bring your own Gemini API key to transform past exam papers into repeat-clustered study checklists, formulas, and solutions stored locally on your PC.",
+      "Drop PDFs or screenshots in your browser for recurring questions, clean math steps, and cropped diagrams. No signup needed, free, saved on PC.",
     url: "/",
     siteName: "pyqs.site",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/favicon.svg",
-        width: 512,
-        height: 512,
-        alt: "pyqs.site Logo",
-      },
-    ],
   },
   twitter: {
-    card: "summary",
-    title: "pyqs.site — Open-Source Exam Intelligence & AI Study Builder",
+    card: "summary_large_image",
+    title: "pyqs.site | Past Exam Papers Sorted by What Repeats",
     description:
-      "Bring your own Gemini API key to turn previous year question papers into structured checklists, repeat trends, and local-first study workspaces.",
+      "Drop PDFs or screenshots in your browser for recurring questions, clean math steps, and cropped diagrams. Free and saved on your PC.",
   },
   robots: {
     index: true,

@@ -1,13 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp01Icon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 
 export function BackToTop() {
+  const pathname = usePathname();
+  const isLandingPage = pathname === "/";
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (isLandingPage) {
+      setVisible(false);
+      return;
+    }
+
     let ticking = false;
     let isCurrentlyVisible = false;
 
@@ -27,13 +35,13 @@ export function BackToTop() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isLandingPage]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (!visible) return null;
+  if (isLandingPage || !visible) return null;
 
   return (
     <Button

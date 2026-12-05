@@ -134,7 +134,7 @@ export function MorphMenu({
         variant="unstyled"
         onClick={() => onOpenChange(!open)}
         className={cn("relative z-10", triggerClassName)}
-        title={triggerTitle}
+        title={open ? undefined : triggerTitle}
         aria-label={triggerAriaLabel}
         aria-expanded={open}
         aria-haspopup="dialog"
